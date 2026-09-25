@@ -11,7 +11,7 @@ func validateServer(v *Validation, cfg *config.Config) error {
 		srv.Name = srv.GetName()
 		srv.Port = srv.GetPort(&cfg.Settings.SrvPost)
 		srv.PrivateKey = srv.GetPrivateKey(&cfg.Settings.SSH.PrivateKey)
-		srv.Password = srv.GetPrivateKey(&cfg.Settings.SSH.Password)
+		srv.Password = srv.GetPassword(&cfg.Settings.SSH.Password)
 
 		if srv.PrivateKey == "" && srv.Password == "" {
 			return fmt.Errorf("server %s invalid: Private key or Password are required if not set in global", name)

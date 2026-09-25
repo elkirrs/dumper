@@ -72,6 +72,11 @@ func (b *Backup) Run() error {
 			Err:  err,
 		}
 	}
+	defer func() {
+		if err := b.conn.Close(); err != nil {
+			logging.L(b.ctx).Warn("Failed to close SSH connection", logging.ErrAttr(err))
+		}
+	}()
 
 	logging.L(b.ctx).Info("The connection is established")
 

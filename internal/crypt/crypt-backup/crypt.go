@@ -44,8 +44,6 @@ func (e *CryptBackup) Run() error {
 	default:
 		return errors.New("unknown crypt type: " + e.Type)
 	}
-
-	return nil
 }
 
 func (e *CryptBackup) Decrypt() error {

@@ -89,6 +89,7 @@ func (b *BackupServer) Run() error {
 		go spiner.Spinner(stop)
 
 		if msg, err := b.conn.RunCommand(b.config.Command); err != nil {
+			close(stop)
 			logging.L(b.ctx).Error(
 				"Failed to create dump",
 				logging.StringAttr("msg", msg),
@@ -96,7 +97,6 @@ func (b *BackupServer) Run() error {
 			)
 			return fmt.Errorf("failed to create dump: %v", err)
 		}
-
 		close(stop)
 
 		elapsed := time.Since(dumpCreateTimeNow)

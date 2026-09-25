@@ -10,6 +10,7 @@ import (
 	"dumper/pkg/utils/progress"
 	"fmt"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -33,10 +34,16 @@ func New(
 
 func (u *Upload) Uploading() error {
 	logging.L(u.ctx).Info("Downloading dump", logging.StringAttr("name", u.config.DumpName))
+	if len(u.config.Storages) == 0 {
+		return fmt.Errorf("no storage configured for dump %s", u.config.DumpName)
+	}
+	if u.config.MaxParallelDownload < 1 {
+		return fmt.Errorf("parallel download limit must be at least 1")
+	}
 
 	var countStorage int8
 	var totalAll int64
-	var totalDone int64
+	var totalDone atomic.Int64
 
 	totalSize := u.config.FileSize
 	dumpDownloadTimeNow := time.Now()
@@ -90,7 +97,7 @@ func (u *Upload) Uploading() error {
 					logging.StringAttr("time", dumpDownloadTimeSec),
 					logging.StringAttr("storage", storageItem.Type),
 				)
-				totalDone += totalSize
+				totalDone.Add(totalSize)
 			}
 		}()
 	}
@@ -98,7 +105,7 @@ func (u *Upload) Uploading() error {
 	wg.Wait()
 	close(errCh)
 
-	progress.Progress(totalDone, totalAll)
+	progress.Progress(totalDone.Load(), totalAll)
 
 	for err := range errCh {
 		countStorage--
