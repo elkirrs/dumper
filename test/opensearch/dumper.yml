@@ -1,0 +1,24 @@
+databases:
+  db-opensearch-native:
+    title: "OpenSearch [native]"
+    name: "opensearch_native"
+    driver: "opensearch"
+    server: "srv"
+    port: 9202
+    format: "tar"
+    options:
+      host: "http://127.0.0.1"
+      snap_path: "/tmp/dumper-opensearch-native"
+      indices: ["filler_data_*"]
+
+  db-opensearch-container:
+    title: "OpenSearch [container]"
+    name: "opensearch_container"
+    driver: "opensearch"
+    server: "srv"
+    port: 9203
+    format: "tar"
+    options:
+      host: "http://127.0.0.1"
+      snap_path: "/tmp/dumper-opensearch-container"
+      indices: ["filler_data_*"]

@@ -1,0 +1,20 @@
+databases:
+  db-db2-native:
+    title: "Db2 [backup](native)"
+    name: "DUMPER"
+    driver: "db2"
+    server: "srv"
+    format: "0.db2"
+    dir_remote: "/tmp/dumper-db2-native"
+    options:
+      source: "bash /tmp/dumper-test/db2/db2-native.sh"
+
+  db-db2-container:
+    title: "Db2 [backup](container)"
+    name: "DUMPER"
+    driver: "db2"
+    server: "srv"
+    format: "0.db2"
+    dir_remote: "/tmp/dumper-db2-container"
+    options:
+      source: "bash /tmp/dumper-test/db2/db2-container.sh"

@@ -1,0 +1,20 @@
+name: dumper-test-elastic
+services:
+  elastic:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      path.repo: /tmp/dumper-elastic-container
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "127.0.0.1:${DB_DOCKER_PORT}:9200"
+    volumes:
+      - elasticdata:/usr/share/elasticsearch/data
+      - /tmp/dumper-elastic-container:/tmp/dumper-elastic-container
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9200/_cluster/health >/dev/null"]
+      interval: 5s
+      retries: 60
+volumes:
+  elasticdata:

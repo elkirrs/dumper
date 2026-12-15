@@ -97,6 +97,12 @@ func (s *SFTP) Save() error {
 			Err:     fmt.Errorf("failed to upload to SFTP: %w", err),
 		}
 	}
+	if err := closeSSH(); err != nil {
+		return &storage.UploadError{
+			Backend: s.backend,
+			Err:     fmt.Errorf("failed to read remote dump: %w", err),
+		}
+	}
 
 	console.SafePrintln("[SFTP] Upload complete: %s", targetPath)
 	return nil

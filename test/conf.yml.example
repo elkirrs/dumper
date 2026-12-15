@@ -1,0 +1,48 @@
+settings:
+  db_port: "5432"
+  server_port: "22"
+  driver: "psql"
+  ssh:
+    private_key: ""
+    passphrase: ""
+    is_passphrase: false
+    password: ""
+  dir_remote: "/tmp/dumps/"
+  template: "{%srv%}_{%db%}_{%date%}_{%time%}"
+  archive: false
+  location: "server"
+  format: "plain"
+  dir_dump: "./dumps/test/psql"
+  dir_archived: "./dumps/test/psql/old"
+  logging: true
+  retry_connect: 2
+  remove_dump: true
+  parallel_download: 2
+  storages:
+    - local
+  encrypt:
+    enabled: false
+    type: "aes"
+    password: "123456"
+  docker:
+    enabled: false
+    command: "docker compose --file /var/www/docker-compose.yaml exec -T postgres"
+  shell:
+    enabled: false
+    before: |
+      echo "run script before create dump (global)"
+    after: |
+      echo "run script after created dump (global)"
+
+storages:
+  local:
+    dir: "./dumps/test/psql"
+    type: "local"
+
+servers:
+  srv:
+    title: "Server"
+    name: "dev"
+    host: "127.0.0.1"
+    user: "dev@ubuntu26"
+    port: 32222

@@ -2,6 +2,7 @@ package crypt_backup
 
 import (
 	"bytes"
+	"context"
 	"dumper/internal/command/encrypt"
 	encOpts "dumper/internal/domain/encrypt"
 	"errors"
@@ -14,6 +15,7 @@ import (
 )
 
 type CryptBackup struct {
+	ctx      context.Context
 	FilePath string
 	Password string
 	Crypt    string
@@ -21,12 +23,14 @@ type CryptBackup struct {
 }
 
 func NewApp(
+	ctx context.Context,
 	filePath string,
 	password string,
 	crypt string,
 	typeCrypt string,
 ) *CryptBackup {
 	return &CryptBackup{
+		ctx:      ctx,
 		FilePath: filePath,
 		Password: password,
 		Crypt:    crypt,
@@ -44,8 +48,6 @@ func (e *CryptBackup) Run() error {
 	default:
 		return errors.New("unknown crypt type: " + e.Type)
 	}
-
-	return nil
 }
 
 func (e *CryptBackup) Decrypt() error {
@@ -85,7 +87,7 @@ func (e *CryptBackup) Decrypt() error {
 		return fmt.Errorf("cannot find binary %s: %v", bin, err)
 	}
 
-	cmd := exec.Command(binPath, args...)
+	cmd := exec.CommandContext(e.ctx, binPath, args...)
 	cmd.Env = os.Environ()
 
 	var out bytes.Buffer
@@ -137,7 +139,7 @@ func (e *CryptBackup) Encrypt() error {
 		return fmt.Errorf("cannot find binary %s: %v", bin, err)
 	}
 
-	cmd := exec.Command(binPath, args...)
+	cmd := exec.CommandContext(e.ctx, binPath, args...)
 	cmd.Env = os.Environ()
 
 	var out bytes.Buffer

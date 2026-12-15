@@ -1,0 +1,11 @@
+name: dumper-test-dynamodb
+services:
+  dynamodb:
+    image: amazon/dynamodb-local:latest
+    command: "-jar DynamoDBLocal.jar -sharedDb -dbPath /home/dynamodblocal/data"
+    ports:
+      - "127.0.0.1:${DB_DOCKER_PORT}:8000"
+    volumes:
+      - dynamodbdata:/home/dynamodblocal/data
+volumes:
+  dynamodbdata:

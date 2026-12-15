@@ -1,0 +1,21 @@
+name: dumper-test-opensearch
+services:
+  opensearch:
+    image: opensearchproject/opensearch:2.17.1
+    environment:
+      discovery.type: single-node
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      DISABLE_SECURITY_PLUGIN: "true"
+      path.repo: /tmp/dumper-opensearch-container
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "127.0.0.1:${DB_DOCKER_PORT}:9200"
+    volumes:
+      - opensearchdata:/usr/share/opensearch/data
+      - /tmp/dumper-opensearch-container:/tmp/dumper-opensearch-container
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9200/_cluster/health >/dev/null"]
+      interval: 5s
+      retries: 60
+volumes:
+  opensearchdata:

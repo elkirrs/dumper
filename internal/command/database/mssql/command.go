@@ -45,9 +45,9 @@ func genFormatBak(
 	remotePath := fmt.Sprintf("%s", fileName)
 
 	baseCmd := fmt.Sprintf(
-		"%s -S %s -C -U %s -P %s -Q \"BACKUP DATABASE [%s] TO DISK=\\\"%s\\\" WITH FORMAT, INIT\"",
+		"%s -S %s -C -b -U %s -P %s -Q \"BACKUP DATABASE [%s] TO DISK=\\\"%s\\\" WITH FORMAT, INIT\"",
 		data.Database.Options.Source,
-		"localhost",
+		serverAddress(data.Database.Port),
 		data.Database.User,
 		data.Database.Password,
 		data.Database.Name,
@@ -70,7 +70,7 @@ func genFormatBacpac(
 	baseCmd := fmt.Sprintf(
 		"%s /Action:Export /SourceServerName:%s /SourceDatabaseName:%s /SourceUser:%s /SourcePassword:%s /TargetFile:%s",
 		data.Database.Options.Source,
-		"localhost",
+		serverAddress(data.Database.Port),
 		data.Database.Name,
 		data.Database.User,
 		data.Database.Password,
@@ -91,6 +91,13 @@ func genFormatBacpac(
 		Command:  baseCmd,
 		DumpPath: remotePath,
 	}
+}
+
+func serverAddress(port string) string {
+	if port == "" {
+		return "localhost"
+	}
+	return "localhost," + port
 }
 
 func prepareTables(

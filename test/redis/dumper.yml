@@ -1,0 +1,51 @@
+databases:
+  db-redis-rdb-default:
+    title: "Redis [rdb](default)"
+    name: "redis"
+    password: "change_me"
+    port: 6379
+    driver: "redis"
+    server: "srv"
+    format: "rdb"
+    archive: false
+
+  db-redis-rdb-archive:
+    title: "Redis [rdb](archive)"
+    name: "redis"
+    password: "change_me"
+    port: 6379
+    driver: "redis"
+    server: "srv"
+    format: "rdb"
+    archive: true
+
+  db-redis-rdb-save:
+    title: "Redis [rdb](save)"
+    name: "redis"
+    password: "change_me"
+    port: 6379
+    driver: "redis"
+    server: "srv"
+    format: "rdb"
+    options:
+      mode: "save"
+
+  db-redis-rdb-docker:
+    title: "Redis [rdb](docker)"
+    name: "redis"
+    password: "change_me"
+    port: 6380
+    driver: "redis"
+    server: "srv"
+    format: "rdb"
+    archive: false
+
+  db-redis-rdb-docker-archive:
+    title: "Redis [rdb](docker + archive)"
+    name: "redis"
+    password: "change_me"
+    port: 6380
+    driver: "redis"
+    server: "srv"
+    format: "rdb"
+    archive: true

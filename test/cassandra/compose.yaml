@@ -1,0 +1,17 @@
+name: dumper-test-cassandra
+services:
+  cassandra:
+    image: cassandra:5.0
+    environment:
+      CASSANDRA_CLUSTER_NAME: dumper-test
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 128M
+    ports:
+      - "127.0.0.1:${DB_DOCKER_PORT}:9042"
+    volumes:
+      - /tmp/dumper-cassandra-container:/var/lib/cassandra/data
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'SELECT release_version FROM system.local' >/dev/null"]
+      interval: 10s
+      start_period: 60s
+      retries: 60

@@ -1,0 +1,40 @@
+databases:
+  db-sqlite-native:
+    title: "SQLite [sql](native)"
+    name: "sqlite_native"
+    driver: "sqlite"
+    server: "srv"
+    format: "sql"
+    archive: false
+    options:
+      path: "/tmp/dumper-test/sqlite/native.db"
+
+  db-sqlite-native-archive:
+    title: "SQLite [sql](native + archive)"
+    name: "sqlite_native"
+    driver: "sqlite"
+    server: "srv"
+    format: "sql"
+    archive: true
+    options:
+      path: "/tmp/dumper-test/sqlite/native.db"
+
+  db-sqlite-container:
+    title: "SQLite [sql](container file)"
+    name: "sqlite_container"
+    driver: "sqlite"
+    server: "srv"
+    format: "sql"
+    archive: false
+    options:
+      path: "/tmp/dumper-test/sqlite/container.db"
+
+  db-sqlite-container-archive:
+    title: "SQLite [sql](container file + archive)"
+    name: "sqlite_container"
+    driver: "sqlite"
+    server: "srv"
+    format: "sql"
+    archive: true
+    options:
+      path: "/tmp/dumper-test/sqlite/container.db"

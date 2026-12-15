@@ -1,0 +1,22 @@
+databases:
+  db-neo4j-native:
+    title: "Neo4j [dump](native)"
+    name: "neo4j"
+    driver: "neo4j"
+    server: "srv"
+    format: "dump"
+    archive: false
+    dir_remote: "/tmp/dumper-neo4j/native"
+    options:
+      source: "sudo -A -u neo4j env NEO4J_CONF=/etc/neo4j neo4j-admin"
+
+  db-neo4j-container:
+    title: "Neo4j [dump](container)"
+    name: "neo4j"
+    driver: "neo4j"
+    server: "srv"
+    format: "dump"
+    archive: false
+    dir_remote: "/tmp/dumper-neo4j/container"
+    options:
+      source: "sudo -A docker run --rm -v dumper-test-neo4jdata:/data -v /tmp/dumper-neo4j/container:/tmp/dumper-neo4j/container neo4j:5.26 neo4j-admin"

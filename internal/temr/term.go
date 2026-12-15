@@ -1,9 +1,9 @@
 package term
 
 import (
+	"context"
 	"errors"
 	"fmt"
-	"os"
 	"strings"
 
 	"github.com/manifoldco/promptui"
@@ -33,7 +33,7 @@ func (d *Data) SetList(list []string) {
 	d.List = items
 }
 
-func (d *Data) Run() {
+func (d *Data) Run() error {
 	items := d.List
 
 	templates := &promptui.SelectTemplates{
@@ -54,7 +54,7 @@ func (d *Data) Run() {
 
 	if len(items) == 0 {
 		fmt.Printf("No results\n")
-		os.Exit(0)
+		return errors.New("no results")
 	}
 
 	prompt := promptui.Select{
@@ -69,13 +69,13 @@ func (d *Data) Run() {
 
 	if err != nil {
 		if errors.Is(err, promptui.ErrInterrupt) {
-			os.Exit(0)
+			return context.Canceled
 		}
-		fmt.Printf("Prompt failed %v\n", err)
-		return
+		return fmt.Errorf("prompt failed: %w", err)
 	}
 
 	d.Selected = items[i].Name
+	return nil
 }
 
 func (d *Data) SetTitle(title string) {

@@ -1,0 +1,22 @@
+name: dumper-test-mongo
+services:
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: "${DB_USER}"
+      MONGO_INITDB_ROOT_PASSWORD: "${DB_PASS}"
+    ports:
+      - "127.0.0.1:${DB_DOCKER_PORT}:27017"
+    volumes:
+      - mongodata:/data/db
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet --host 127.0.0.1 --eval
+          'try { const result = db.getSiblingDB("admin").auth(process.env.MONGO_INITDB_ROOT_USERNAME, process.env.MONGO_INITDB_ROOT_PASSWORD); if (!result.ok || !db.runCommand({ping: 1}).ok) quit(1); } catch (error) { quit(1); }'
+      interval: 5s
+      retries: 60
+volumes:
+  mongodata:

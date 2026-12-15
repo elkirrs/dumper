@@ -49,20 +49,11 @@ func (a *Azure) Save() error {
 	containerClient := a.client.ServiceClient().NewContainerClient(containerName)
 	blobClient := containerClient.NewBlockBlobClient(targetPath)
 
-	session, err := a.config.Conn.NewSession()
+	stdout, closeSSH, err := a.config.Conn.OpenFile(a.ctx, a.config.DumpName)
 	if err != nil {
-		return fmt.Errorf("failed to create SSH session: %v", err)
+		return fmt.Errorf("failed to open remote dump: %w", err)
 	}
-	defer session.Close()
-
-	stdout, err := session.StdoutPipe()
-	if err != nil {
-		return fmt.Errorf("failed to get stdout pipe: %v", err)
-	}
-
-	if err := session.Start(fmt.Sprintf("cat %s", a.config.DumpName)); err != nil {
-		return fmt.Errorf("failed to start remote command: %v", err)
-	}
+	defer closeSSH()
 
 	pr := stream.PipeReader(a.ctx, stdout, a.config.FileSize)
 
@@ -73,8 +64,8 @@ func (a *Azure) Save() error {
 		return fmt.Errorf("failed to upload to azure: %v", err)
 	}
 
-	if err := session.Wait(); err != nil {
-		return fmt.Errorf("remote command failed: %v", err)
+	if err := closeSSH(); err != nil {
+		return fmt.Errorf("remote file read failed: %w", err)
 	}
 
 	fmt.Println("\n[Azure] Upload complete:", targetPath)

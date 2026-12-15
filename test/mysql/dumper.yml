@@ -1,0 +1,52 @@
+databases:
+  db-mysql-sql-default:
+    title: "Mysql [sql](default)"
+    name: "mydb"
+    user: "myuser"
+    password: "mypassword"
+    port: 3306
+    driver: "mysql"
+    server: "srv"
+    format: "sql"
+    archive: false
+
+  db-mysql-sql-archive:
+    title: "Mysql [sql](archive)"
+    name: "mydb"
+    user: "myuser"
+    password: "mypassword"
+    port: 3306
+    driver: "mysql"
+    server: "srv"
+    format: "sql"
+    archive: true
+
+  db-mysql-sql-include-tables:
+    title: "Mysql [sql](include tables)"
+    name: "mydb"
+    user: "myuser"
+    password: "mypassword"
+    port: 3306
+    driver: "mysql"
+    server: "srv"
+    format: "sql"
+    archive: false
+    options:
+      inc_tables:
+        - filler_data_1
+        - filler_data_2
+        - filler_data_3
+
+  db-mysql-sql-exclude-tables:
+    title: "Mysql [sql](exclude tables)"
+    name: "mydb"
+    user: "myuser"
+    password: "mypassword"
+    port: 3306
+    driver: "mysql"
+    server: "srv"
+    format: "sql"
+    archive: false
+    options:
+      exc_tables:
+        - filler_data_1

@@ -1,0 +1,23 @@
+name: dumper-test-mssql
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "${ACCEPT_EULA}"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "${DB_PASS}"
+      SQLCMDPASSWORD: "${DB_PASS}"
+    ports:
+      - "127.0.0.1:${DB_DOCKER_PORT}:1433"
+    volumes:
+      - mssqldata:/var/opt/mssql
+      - /tmp/dumper-mssql-backups:/tmp/dumper-mssql-backups
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -C -U sa -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 5s
+      start_period: 30s
+      retries: 60
+volumes:
+  mssqldata:

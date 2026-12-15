@@ -2,10 +2,13 @@ package runner
 
 import (
 	"context"
-	"fmt"
 )
 
 func RunWithCtx(ctx context.Context, f func() error) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+
 	done := make(chan error, 1)
 	go func() {
 		done <- f()
@@ -13,8 +16,12 @@ func RunWithCtx(ctx context.Context, f func() error) error {
 
 	select {
 	case <-ctx.Done():
-		return fmt.Errorf("operation cancelled")
+		<-done
+		return ctx.Err()
 	case err := <-done:
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
 		return err
 	}
 }

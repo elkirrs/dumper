@@ -1,0 +1,18 @@
+name: dumper-test-redis
+services:
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${DB_PASS}"]
+    environment:
+      REDISCLI_AUTH: "${DB_PASS}"
+    ports:
+      - "127.0.0.1:${DB_DOCKER_PORT}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", 'redis-cli --raw ping | grep -qx PONG']
+      interval: 5s
+      retries: 60
+volumes:
+  redisdata:

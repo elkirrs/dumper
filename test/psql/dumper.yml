@@ -1,0 +1,92 @@
+databases:
+  db-psql-plain-docker:
+    title: "PostgreSQL [plain](docker)"
+    name: "mydb"
+    user: "myuser"
+    password: "mypassword"
+    port: 5433
+    driver: "psql"
+    server: "srv"
+    format: "plain"
+
+  db-psql-plain-docker-archive:
+    title: "PostgreSQL [plain](docker + archive)"
+    name: "mydb"
+    user: "myuser"
+    password: "mypassword"
+    port: 5433
+    driver: "psql"
+    server: "srv"
+    format: "plain"
+    archive: true
+
+  db-psql-plain-archive:
+    title: "PostgreSQL [plain](archive)"
+    name: "mydb"
+    user: "myuser"
+    password: "mypassword"
+    port: 5432
+    driver: "psql"
+    server: "srv"
+    format: "plain"
+    archive: true
+
+  db-psql-plain-default:
+    title: "PostgreSQL [plain](default)"
+    name: "mydb"
+    user: "myuser"
+    password: "mypassword"
+    port: 5432
+    driver: "psql"
+    server: "srv"
+    format: "plain"
+
+  db-psql-custom-default:
+    title: "PostgreSQL [custom](default)"
+    name: "mydb"
+    user: "myuser"
+    password: "mypassword"
+    port: 5432
+    driver: "psql"
+    server: "srv"
+    format: "dump"
+
+  db-psql-tar-default:
+    title: "PostgreSQL [tar](default)"
+    name: "mydb"
+    user: "myuser"
+    password: "mypassword"
+    port: 5432
+    driver: "psql"
+    server: "srv"
+    format: "tar"
+
+  db-psql-plain-include-table:
+    title: "PostgreSQL [plain](include table)"
+    name: "mydb"
+    user: "myuser"
+    password: "mypassword"
+    port: 5432
+    driver: "psql"
+    server: "srv"
+    format: "plain"
+    archive: true
+    options:
+      inc_tables:
+        - filler_data_1
+        - filler_data_2
+
+  db-psql-plain-exclude-table:
+    title: "PostgreSQL [plain](exclude table)"
+    name: "mydb"
+    user: "myuser"
+    password: "mypassword"
+    port: 5432
+    driver: "psql"
+    server: "srv"
+    format: "plain"
+    archive: true
+    options:
+      exc_tables:
+        - filler_data_1
+        - filler_data_2

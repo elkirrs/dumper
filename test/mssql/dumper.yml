@@ -1,0 +1,101 @@
+databases:
+  db-mssql-bac-default:
+    title: "SQL Server [bak](default)"
+    name: "mydb"
+    user: "sa"
+    password: "ChangeMe2026"
+    port: 1433
+    driver: "mssql"
+    server: "srv"
+    format: "bac"
+    archive: false
+    dir_remote: "/tmp/dumper-mssql-backups"
+    options:
+      source: "/opt/mssql-tools18/bin/sqlcmd"
+
+  db-mssql-bac-archive:
+    title: "SQL Server [bak](archive)"
+    name: "mydb"
+    user: "sa"
+    password: "ChangeMe2026"
+    port: 1433
+    driver: "mssql"
+    server: "srv"
+    format: "bac"
+    archive: true
+    dir_remote: "/tmp/dumper-mssql-backups"
+    options:
+      source: "/opt/mssql-tools18/bin/sqlcmd"
+
+  db-mssql-bac-docker:
+    title: "SQL Server [bak](docker)"
+    name: "mydb"
+    user: "sa"
+    password: "ChangeMe2026"
+    port: 1434
+    driver: "mssql"
+    server: "srv"
+    format: "bac"
+    archive: false
+    dir_remote: "/tmp/dumper-mssql-backups"
+    options:
+      source: "/opt/mssql-tools18/bin/sqlcmd"
+
+  db-mssql-bac-docker-archive:
+    title: "SQL Server [bak](docker + archive)"
+    name: "mydb"
+    user: "sa"
+    password: "ChangeMe2026"
+    port: 1434
+    driver: "mssql"
+    server: "srv"
+    format: "bac"
+    archive: true
+    dir_remote: "/tmp/dumper-mssql-backups"
+    options:
+      source: "/opt/mssql-tools18/bin/sqlcmd"
+
+  db-mssql-bacpac-default:
+    title: "SQL Server [bacpac](default)"
+    name: "mydb"
+    user: "sa"
+    password: "ChangeMe2026"
+    port: 1433
+    driver: "mssql"
+    server: "srv"
+    format: "bacpac"
+    archive: false
+    dir_remote: "/tmp/dumper-mssql-backups"
+    options:
+      source: "/opt/sqlpackage/sqlpackage"
+
+  db-mssql-bacpac-docker:
+    title: "SQL Server [bacpac](docker)"
+    name: "mydb"
+    user: "sa"
+    password: "ChangeMe2026"
+    port: 1434
+    driver: "mssql"
+    server: "srv"
+    format: "bacpac"
+    archive: false
+    dir_remote: "/tmp/dumper-mssql-backups"
+    options:
+      source: "/opt/sqlpackage/sqlpackage"
+
+  db-mssql-bacpac-include:
+    title: "SQL Server [bacpac](include tables)"
+    name: "mydb"
+    user: "sa"
+    password: "ChangeMe2026"
+    port: 1433
+    driver: "mssql"
+    server: "srv"
+    format: "bacpac"
+    archive: false
+    dir_remote: "/tmp/dumper-mssql-backups"
+    options:
+      source: "/opt/sqlpackage/sqlpackage"
+      inc_tables:
+        - filler_data_1
+        - filler_data_2

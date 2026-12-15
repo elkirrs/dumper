@@ -2,8 +2,6 @@ package backup
 
 import (
 	"context"
-	backupLocalDirect "dumper/internal/backup/local-direct"
-	backupLocalSSH "dumper/internal/backup/local-ssh"
 	backupByServer "dumper/internal/backup/server"
 	command "dumper/internal/command/database"
 	"dumper/internal/connect"
@@ -43,6 +41,9 @@ func NewApp(
 }
 
 func (b *Backup) Run() error {
+	if err := validateDumpLocation(b.cfg.Settings.DumpLocation); err != nil {
+		return err
+	}
 
 	b.prepareBackupConfig()
 
@@ -72,6 +73,11 @@ func (b *Backup) Run() error {
 			Err:  err,
 		}
 	}
+	defer func() {
+		if err := b.conn.Close(); err != nil {
+			logging.L(b.ctx).Warn("Failed to close SSH connection", logging.ErrAttr(err))
+		}
+	}()
 
 	logging.L(b.ctx).Info("The connection is established")
 
@@ -125,27 +131,16 @@ func (b *Backup) backup() error {
 	case "server":
 		byServer := backupByServer.NewApp(b.ctx, b.conn, b.cmdConfig)
 		return byServer.Run()
-	case "local-ssh":
-		localSSH := backupLocalSSH.NewApp(b.ctx, b.conn, b.cmdConfig)
-		return localSSH.Run()
-	case "local-direct":
-		localDirect := backupLocalDirect.NewApp(b.ctx, b.conn, b.cmdConfig)
-		return localDirect.Run()
 	default:
-		logging.L(b.ctx).Error(
-			"Unsupported backup dump location",
-			logging.StringAttr("location", b.cfg.Settings.DumpLocation),
-		)
-		return fmt.Errorf("unsupported backup dump location: %s", b.cfg.Settings.DumpLocation)
+		return validateDumpLocation(b.cfg.Settings.DumpLocation)
 	}
 }
 
-func (b *Backup) backupByLocalSSH() error {
-	panic("not implement")
-}
-
-func (b *Backup) backupLocalDirect() error {
-	panic("not implement")
+func validateDumpLocation(location string) error {
+	if location != "server" {
+		return fmt.Errorf("unsupported backup dump location: %s (only server is supported)", location)
+	}
+	return nil
 }
 
 func (b *Backup) prepareBackupConfig() {

@@ -1,0 +1,13 @@
+name: dumper-test-neo4j
+services:
+  neo4j:
+    image: neo4j:5.26
+    environment:
+      NEO4J_AUTH: "${DB_USER}/${DB_PASS}"
+    ports:
+      - "127.0.0.1:${DB_DOCKER_PORT}:7474"
+    volumes:
+      - neo4jdata:/data
+volumes:
+  neo4jdata:
+    name: dumper-test-neo4jdata

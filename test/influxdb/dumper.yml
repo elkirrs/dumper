@@ -1,0 +1,30 @@
+databases:
+  db-influxdb-native:
+    title: "InfluxDB 2.x [native]"
+    name: "test_bucket"
+    token: "example-local-token"
+    port: 8086
+    driver: "influxdb"
+    server: "srv"
+    format: "tar"
+    options:
+      source: "bash /tmp/dumper-test/influxdb/backup.sh"
+      version: "2.x"
+      host: "http://127.0.0.1"
+      organization: "test_org"
+      bucket: "test_bucket"
+
+  db-influxdb-container:
+    title: "InfluxDB 2.x [container]"
+    name: "test_bucket"
+    token: "example-local-token"
+    port: 8087
+    driver: "influxdb"
+    server: "srv"
+    format: "tar"
+    options:
+      source: "bash /tmp/dumper-test/influxdb/backup.sh"
+      version: "2.x"
+      host: "http://127.0.0.1"
+      organization: "test_org"
+      bucket: "test_bucket"
