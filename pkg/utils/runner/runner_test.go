@@ -33,26 +33,37 @@ func TestRunWithCtx(t *testing.T) {
 	t.Run("Context canceled before function finishes", func(t *testing.T) {
 		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
 		defer cancel()
+		finished := make(chan struct{})
 
 		err := RunWithCtx(ctx, func() error {
+			defer close(finished)
 			time.Sleep(200 * time.Millisecond)
 			return nil
 		})
-		if err == nil || err.Error() != "operation cancelled" {
-			t.Fatalf("expected operation cancelled, got %v", err)
+		if !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatalf("expected context deadline exceeded, got %v", err)
+		}
+		select {
+		case <-finished:
+		default:
+			t.Fatal("runner returned before the operation finished")
 		}
 	})
 
 	t.Run("Context already canceled", func(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
 		cancel()
+		started := false
 
 		err := RunWithCtx(ctx, func() error {
-			time.Sleep(100 * time.Millisecond)
+			started = true
 			return nil
 		})
-		if err == nil || err.Error() != "operation cancelled" {
-			t.Fatalf("expected operation cancelled, got %v", err)
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("expected context canceled, got %v", err)
+		}
+		if started {
+			t.Fatal("operation ran with an already canceled context")
 		}
 	})
 

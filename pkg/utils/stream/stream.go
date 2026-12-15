@@ -2,7 +2,6 @@ package stream
 
 import (
 	"context"
-	"dumper/internal/connect"
 	"dumper/pkg/utils/progress"
 	"fmt"
 	"io"
@@ -57,36 +56,23 @@ func PipeReader(
 	return pr
 }
 
+type RemoteFileOpener interface {
+	OpenFile(context.Context, string) (io.ReadCloser, func() error, error)
+}
+
 func SSHStreamer(
 	ctx context.Context,
-	conn *connect.Connect,
+	conn RemoteFileOpener,
 	dumpName string,
 	fileSize int64,
 ) (*io.PipeReader, func() error, error) {
-	session, err := conn.NewSession()
+	stdout, closeSSH, err := conn.OpenFile(ctx, dumpName)
 	if err != nil {
-		return nil, nil, fmt.Errorf("failed to create SSH session: %w", err)
-	}
-
-	stdout, err := session.StdoutPipe()
-	if err != nil {
-		_ = session.Close()
-		return nil, nil, fmt.Errorf("failed to get stdout pipe: %w", err)
-	}
-
-	if err := session.Start(fmt.Sprintf("cat %s", dumpName)); err != nil {
-		_ = session.Close()
-		return nil, nil, fmt.Errorf("failed to start remote command: %w", err)
+		return nil, nil, fmt.Errorf("failed to open remote dump: %w", err)
 	}
 
 	pr := PipeReader(ctx, stdout, fileSize)
-
-	closeFunc := func() error {
-		_ = session.Wait()
-		return session.Close()
-	}
-
-	return pr, closeFunc, nil
+	return pr, closeSSH, nil
 }
 
 func TargetPath(dir, dumpName string) string {

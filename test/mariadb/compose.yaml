@@ -1,0 +1,20 @@
+name: dumper-test-mariadb
+services:
+  mariadb:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: "${DB_NAME}"
+      MARIADB_USER: "${DB_USER}"
+      MARIADB_PASSWORD: "${DB_PASS}"
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      - "127.0.0.1:${DB_DOCKER_PORT}:3306"
+    volumes:
+      - mariadbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MARIADB_PASSWORD" mariadb -h 127.0.0.1 -u "$$MARIADB_USER" -e "SELECT 1" "$$MARIADB_DATABASE"']
+      interval: 5s
+      retries: 60
+volumes:
+  mariadbdata:

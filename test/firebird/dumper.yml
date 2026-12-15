@@ -1,0 +1,52 @@
+databases:
+  db-firebird-native:
+    title: "Firebird [fbk](native)"
+    name: "firebird_native"
+    user: "SYSDBA"
+    password: "change_me"
+    port: 3050
+    driver: "firebird"
+    server: "srv"
+    format: "fbk"
+    archive: false
+    options:
+      path: "/var/lib/firebird/data/dumper.fdb"
+
+  db-firebird-native-archive:
+    title: "Firebird [fbk](native + archive)"
+    name: "firebird_native"
+    user: "SYSDBA"
+    password: "change_me"
+    port: 3050
+    driver: "firebird"
+    server: "srv"
+    format: "fbk"
+    archive: true
+    options:
+      path: "/var/lib/firebird/data/dumper.fdb"
+
+  db-firebird-container:
+    title: "Firebird [fbk](container)"
+    name: "firebird_container"
+    user: "SYSDBA"
+    password: "change_me"
+    port: 3051
+    driver: "firebird"
+    server: "srv"
+    format: "fbk"
+    archive: false
+    options:
+      path: "/var/lib/firebird/data/dumper.fdb"
+
+  db-firebird-container-archive:
+    title: "Firebird [fbk](container + archive)"
+    name: "firebird_container"
+    user: "SYSDBA"
+    password: "change_me"
+    port: 3051
+    driver: "firebird"
+    server: "srv"
+    format: "fbk"
+    archive: true
+    options:
+      path: "/var/lib/firebird/data/dumper.fdb"

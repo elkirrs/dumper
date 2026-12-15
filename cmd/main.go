@@ -29,16 +29,12 @@ func init() {
 }
 
 func main() {
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	os.Exit(run())
+}
 
-	sign := make(chan os.Signal, 1)
-	signal.Notify(sign, syscall.SIGINT, syscall.SIGTERM)
-
-	go func() {
-		<-sign
-		cancel()
-	}()
+func run() int {
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
 
 	configPath := flag.String("config", "./config.yaml", "The path to the configuration file")
 	dbName := flag.String("db", "", "Name of the backup database")
@@ -79,21 +75,21 @@ func main() {
 			return cryptApp.Run()
 		}); err != nil {
 			fmt.Printf("Crypt error: %v\n", err)
-			os.Exit(1)
+			return 1
 		}
-		os.Exit(0)
+		return 0
 	}
 
 	if showVersion {
 		fmt.Println(appName)
 		fmt.Printf("Version: %s \nDate: %s\n", version, date)
-		return
+		return 0
 	}
 
 	config, err := conf.Load(*configPath, appKey)
 	if err != nil {
 		fmt.Printf("configuration loading error : %v \n", err)
-		os.Exit(1)
+		return 1
 	}
 
 	logger := runLog(&flags, *config.Settings.Logging)
@@ -113,17 +109,17 @@ func main() {
 		case errors.Is(err, context.Canceled):
 			fmt.Printf("\rClosed dumper...\n")
 			logging.L(ctx).Error("Closed dumper", logging.ErrAttr(err))
-			os.Exit(0)
+			return 0
 		default:
 			fmt.Printf("\napplication run error : %v \n", err)
 			logging.L(ctx).Error("Failed to run app", logging.ErrAttr(err))
-			os.Exit(1)
+			return 1
 		}
 	}
 
 	fmt.Println("Finished dumper...")
 	logging.L(ctx).Info("Finished dumper")
-	os.Exit(0)
+	return 0
 }
 
 func runLog(

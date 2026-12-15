@@ -1,0 +1,77 @@
+databases:
+  db-dynamodb-native-1:
+    title: "DynamoDB Local [native](table 1)"
+    name: "filler_data_1"
+    driver: "dynamodb"
+    server: "srv"
+    format: "json"
+    options: &native
+      source: "env AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local AWS_EC2_METADATA_DISABLED=true AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null aws"
+      region: "us-east-1"
+      endpoint: "http://127.0.0.1:8000"
+  db-dynamodb-native-2:
+    title: "DynamoDB Local [native](table 2)"
+    name: "filler_data_2"
+    driver: "dynamodb"
+    server: "srv"
+    format: "json"
+    options: *native
+  db-dynamodb-native-3:
+    title: "DynamoDB Local [native](table 3)"
+    name: "filler_data_3"
+    driver: "dynamodb"
+    server: "srv"
+    format: "json"
+    options: *native
+  db-dynamodb-native-4:
+    title: "DynamoDB Local [native](table 4)"
+    name: "filler_data_4"
+    driver: "dynamodb"
+    server: "srv"
+    format: "json"
+    options: *native
+  db-dynamodb-native-5:
+    title: "DynamoDB Local [native](table 5)"
+    name: "filler_data_5"
+    driver: "dynamodb"
+    server: "srv"
+    format: "json"
+    options: *native
+  db-dynamodb-container-1:
+    title: "DynamoDB Local [container](table 1)"
+    name: "filler_data_1"
+    driver: "dynamodb"
+    server: "srv"
+    format: "json"
+    options: &container
+      source: "env AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local AWS_EC2_METADATA_DISABLED=true AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null aws"
+      region: "us-east-1"
+      endpoint: "http://127.0.0.1:8001"
+  db-dynamodb-container-2:
+    title: "DynamoDB Local [container](table 2)"
+    name: "filler_data_2"
+    driver: "dynamodb"
+    server: "srv"
+    format: "json"
+    options: *container
+  db-dynamodb-container-3:
+    title: "DynamoDB Local [container](table 3)"
+    name: "filler_data_3"
+    driver: "dynamodb"
+    server: "srv"
+    format: "json"
+    options: *container
+  db-dynamodb-container-4:
+    title: "DynamoDB Local [container](table 4)"
+    name: "filler_data_4"
+    driver: "dynamodb"
+    server: "srv"
+    format: "json"
+    options: *container
+  db-dynamodb-container-5:
+    title: "DynamoDB Local [container](table 5)"
+    name: "filler_data_5"
+    driver: "dynamodb"
+    server: "srv"
+    format: "json"
+    options: *container

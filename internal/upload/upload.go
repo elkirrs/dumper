@@ -2,12 +2,12 @@ package upload
 
 import (
 	"context"
-	"dumper/internal/connect"
 	commandConfig "dumper/internal/domain/command-config"
 	storageDomain "dumper/internal/domain/storage"
 	"dumper/internal/storage"
 	"dumper/pkg/logging"
 	"dumper/pkg/utils/progress"
+	"errors"
 	"fmt"
 	"sync"
 	"sync/atomic"
@@ -15,20 +15,33 @@ import (
 )
 
 type Upload struct {
-	ctx    context.Context
-	conn   *connect.Connect
-	config *commandConfig.Config
+	ctx        context.Context
+	conn       remoteConnection
+	config     *commandConfig.Config
+	newStorage func(context.Context, *storageDomain.Config) storageDomain.Uploader
+	runCommand func(string) (string, error)
+}
+
+type remoteConnection interface {
+	storageDomain.RemoteFile
+	RunCommand(string) (string, error)
 }
 
 func New(
 	ctx context.Context,
-	conn *connect.Connect,
+	conn remoteConnection,
 	config *commandConfig.Config,
 ) *Upload {
 	return &Upload{
 		ctx:    ctx,
 		conn:   conn,
 		config: config,
+		newStorage: func(ctx context.Context, config *storageDomain.Config) storageDomain.Uploader {
+			return storage.NewApp(ctx, config)
+		},
+		runCommand: func(command string) (string, error) {
+			return conn.RunCommand(command)
+		},
 	}
 }
 
@@ -41,7 +54,6 @@ func (u *Upload) Uploading() error {
 		return fmt.Errorf("parallel download limit must be at least 1")
 	}
 
-	var countStorage int8
 	var totalAll int64
 	var totalDone atomic.Int64
 
@@ -56,7 +68,6 @@ func (u *Upload) Uploading() error {
 	globalProgress := progress.GlobalProgress(totalAll)
 
 	for _, storageItem := range u.config.Storages {
-		countStorage++
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -67,7 +78,7 @@ func (u *Upload) Uploading() error {
 			select {
 			case <-u.ctx.Done():
 				logging.L(u.ctx).Info("download cancelled by context")
-				errCh <- fmt.Errorf("download cancelled for storage %s", storageItem.Type)
+				errCh <- fmt.Errorf("download cancelled for storage %s: %w", storageItem.Type, u.ctx.Err())
 				return
 			default:
 				storageConfig := storageDomain.Config{
@@ -79,14 +90,14 @@ func (u *Upload) Uploading() error {
 				}
 
 				ctx := context.WithValue(u.ctx, "globalProgress", globalProgress)
-				storageApp := storage.NewApp(ctx, &storageConfig)
+				storageApp := u.newStorage(ctx, &storageConfig)
 
 				if err := storageApp.Save(); err != nil {
 					logging.L(u.ctx).Error(
 						"Failed to download dump",
 						logging.ErrAttr(err),
 					)
-					errCh <- fmt.Errorf("failed to download dump %s: %w", u.config.DumpName, err)
+					errCh <- fmt.Errorf("storage %s failed to download dump %s: %w", storageItem.Type, u.config.DumpName, err)
 					return
 				}
 
@@ -107,14 +118,15 @@ func (u *Upload) Uploading() error {
 
 	progress.Progress(totalDone.Load(), totalAll)
 
+	var uploadErrors []error
 	for err := range errCh {
-		countStorage--
 		if err != nil {
 			fmt.Println(err)
+			uploadErrors = append(uploadErrors, err)
 		}
-		if countStorage == 0 {
-			return fmt.Errorf("failed to download dump")
-		}
+	}
+	if len(uploadErrors) > 0 {
+		return fmt.Errorf("failed to download dump: %w", errors.Join(uploadErrors...))
 	}
 
 	for _, file := range u.config.FileRemoveList {
@@ -127,7 +139,7 @@ func (u *Upload) Uploading() error {
 			logging.StringAttr("file", file.Name),
 		)
 		fmt.Println("Removing dump from server:", file.Name)
-		if msg, err := u.conn.RunCommand(fmt.Sprintf("rm -f %s", file.Name)); err != nil {
+		if msg, err := u.runCommand(fmt.Sprintf("rm -f %s", file.Name)); err != nil {
 			logging.L(u.ctx).Error(
 				"Failed to remove dump on server",
 				logging.StringAttr("file", file.Name),

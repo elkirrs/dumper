@@ -29,6 +29,7 @@ func (c *Crypt) Run() error {
 	switch c.flags.Crypt {
 	case "backup":
 		cryptBackupApp := cryptBackup.NewApp(
+			c.ctx,
 			c.flags.Input,
 			c.flags.Password,
 			"aes",

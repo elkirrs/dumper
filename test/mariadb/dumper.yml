@@ -1,0 +1,72 @@
+databases:
+  db-mariadb-sql-default:
+    title: "MariaDB [sql](default)"
+    name: "mydb"
+    user: "myuser"
+    password: "change_me"
+    port: 3306
+    driver: "mariadb"
+    server: "srv"
+    format: "sql"
+    archive: false
+
+  db-mariadb-sql-archive:
+    title: "MariaDB [sql](archive)"
+    name: "mydb"
+    user: "myuser"
+    password: "change_me"
+    port: 3306
+    driver: "mariadb"
+    server: "srv"
+    format: "sql"
+    archive: true
+
+  db-mariadb-sql-docker:
+    title: "MariaDB [sql](docker)"
+    name: "mydb"
+    user: "myuser"
+    password: "change_me"
+    port: 3308
+    driver: "mariadb"
+    server: "srv"
+    format: "sql"
+    archive: false
+
+  db-mariadb-sql-docker-archive:
+    title: "MariaDB [sql](docker + archive)"
+    name: "mydb"
+    user: "myuser"
+    password: "change_me"
+    port: 3308
+    driver: "mariadb"
+    server: "srv"
+    format: "sql"
+    archive: true
+
+  db-mariadb-sql-include:
+    title: "MariaDB [sql](include tables)"
+    name: "mydb"
+    user: "myuser"
+    password: "change_me"
+    port: 3306
+    driver: "mariadb"
+    server: "srv"
+    format: "sql"
+    options:
+      inc_tables:
+        - filler_data_1
+        - filler_data_2
+
+  db-mariadb-sql-exclude:
+    title: "MariaDB [sql](exclude tables)"
+    name: "mydb"
+    user: "myuser"
+    password: "change_me"
+    port: 3306
+    driver: "mariadb"
+    server: "srv"
+    format: "sql"
+    options:
+      exc_tables:
+        - filler_data_1
+        - filler_data_2

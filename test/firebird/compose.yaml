@@ -1,0 +1,14 @@
+name: dumper-test-firebird
+services:
+  firebird:
+    image: firebirdsql/firebird:4.0.7
+    platform: linux/amd64
+    environment:
+      FIREBIRD_ROOT_PASSWORD: "${DB_PASS}"
+      FIREBIRD_DATABASE: dumper.fdb
+    ports:
+      - "127.0.0.1:${DB_DOCKER_PORT}:3050"
+    volumes:
+      - firebirddata:/var/lib/firebird/data
+volumes:
+  firebirddata:

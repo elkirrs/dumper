@@ -4,6 +4,7 @@ import (
 	"context"
 	"dumper/internal/connect"
 	commandConfig "dumper/internal/domain/command-config"
+	"fmt"
 )
 
 type BackupServer struct {
@@ -25,5 +26,5 @@ func NewApp(
 }
 
 func (b *BackupServer) Run() error {
-	panic("implement me")
+	return fmt.Errorf("unsupported backup dump location: local-direct")
 }

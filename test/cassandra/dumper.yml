@@ -1,0 +1,18 @@
+databases:
+  db-cassandra-native:
+    title: "Cassandra [snapshot](native)"
+    name: "dumper_test"
+    driver: "cassandra"
+    server: "srv"
+    format: "tar"
+    dir_remote: "/var/lib/cassandra/data"
+
+  db-cassandra-container:
+    title: "Cassandra [snapshot](container)"
+    name: "dumper_test"
+    driver: "cassandra"
+    server: "srv"
+    format: "tar"
+    dir_remote: "/tmp/dumper-cassandra-container"
+    options:
+      source: "sudo -A docker compose --env-file /tmp/dumper-test/cassandra/.env -f /tmp/dumper-test/cassandra/compose.yaml exec -T cassandra nodetool"

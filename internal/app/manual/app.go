@@ -51,12 +51,15 @@ func (m *Manual) Run() error {
 
 	term := t.New()
 	serverList, serverKeys := _select.SelectOptionList(m.cfg.Servers, "")
+	if len(serverKeys) == 0 {
+		return nil
+	}
 
 	if len(m.cfg.Servers) > 1 {
 		term.SetList(serverKeys)
 		term.SetTitle("Select server ")
 
-		if err = runner.RunWithCtx(m.ctx, func() error { term.Run(); return nil }); err != nil {
+		if err = runner.RunWithCtx(m.ctx, term.Run); err != nil {
 			return err
 		}
 
@@ -87,11 +90,14 @@ func (m *Manual) Run() error {
 	}
 
 	dbList, dbKeys := _select.OptionDataBaseList(dataDBConnect, serverKey)
+	if len(dbKeys) == 0 {
+		return nil
+	}
 
 	term.SetList(dbKeys)
 	term.SetTitle("Select database ")
 
-	if err = runner.RunWithCtx(m.ctx, func() error { term.Run(); return nil }); err != nil {
+	if err = runner.RunWithCtx(m.ctx, term.Run); err != nil {
 		return err
 	}
 

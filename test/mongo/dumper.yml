@@ -1,0 +1,111 @@
+databases:
+  db-mongo-archive-default:
+    title: "MongoDB [archive](default)"
+    name: "mydb"
+    user: "myuser"
+    password: "change_me"
+    port: 27017
+    driver: "mongo"
+    server: "srv"
+    format: "archive"
+    archive: true
+    options:
+      auth_source: "admin"
+      ssl: false
+
+  db-mongo-bson-default:
+    title: "MongoDB [bson](default)"
+    name: "mydb"
+    user: "myuser"
+    password: "change_me"
+    port: 27017
+    driver: "mongo"
+    server: "srv"
+    format: "bson"
+    options:
+      auth_source: "admin"
+      ssl: false
+
+  db-mongo-bson-auth-source:
+    title: "MongoDB [bson](auth source)"
+    name: "mydb"
+    user: "myuser"
+    password: "change_me"
+    port: 27017
+    driver: "mongo"
+    server: "srv"
+    format: "bson"
+    options:
+      auth_source: "admin"
+
+  db-mongo-archive-auth-source:
+    title: "MongoDB [archive](auth source)"
+    name: "mydb"
+    user: "myuser"
+    password: "change_me"
+    port: 27017
+    driver: "mongo"
+    server: "srv"
+    format: "archive"
+    options:
+      auth_source: "admin"
+
+  db-mongo-bson-include-tables:
+    title: "MongoDB [bson](include tables)"
+    name: "mydb"
+    user: "myuser"
+    password: "change_me"
+    port: 27017
+    driver: "mongo"
+    server: "srv"
+    format: "bson"
+    options:
+      auth_source: "admin"
+      ssl: false
+      inc_tables:
+        - filler_data_3
+
+  db-mongo-archive-include-tables:
+    title: "MongoDB [archive](include tables)"
+    name: "mydb"
+    user: "myuser"
+    password: "change_me"
+    port: 27017
+    driver: "mongo"
+    server: "srv"
+    format: "archive"
+    options:
+      auth_source: "admin"
+      ssl: false
+      inc_tables:
+        - filler_data_3
+
+  db-mongo-bson-exclude-tables:
+    title: "MongoDB [bson](exclude tables)"
+    name: "mydb"
+    user: "myuser"
+    password: "change_me"
+    port: 27017
+    driver: "mongo"
+    server: "srv"
+    format: "bson"
+    options:
+      auth_source: "admin"
+      ssl: false
+      exc_tables:
+        - filler_data_4
+
+  db-mongo-archive-exclude-tables:
+    title: "MongoDB [archive](exclude tables)"
+    name: "mydb"
+    user: "myuser"
+    password: "change_me"
+    port: 27017
+    driver: "mongo"
+    server: "srv"
+    format: "archive"
+    options:
+      auth_source: "admin"
+      ssl: false
+      exc_tables:
+        - filler_data_4

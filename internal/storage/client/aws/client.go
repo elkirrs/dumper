@@ -2,7 +2,6 @@ package aws
 
 import (
 	"context"
-	"dumper/internal/connect"
 	domainConfigStorage "dumper/internal/domain/config/storage"
 	"dumper/internal/domain/storage"
 	"dumper/pkg/utils/console"
@@ -19,7 +18,7 @@ import (
 
 type Client struct {
 	ctx      context.Context
-	Connect  *connect.Connect
+	Connect  storage.RemoteFile
 	Storage  domainConfigStorage.Storage
 	DumpName string
 	FileSize int64
@@ -65,7 +64,7 @@ var defaultAWS = map[string]DefaultAWS{
 
 func NewClient(
 	ctx context.Context,
-	connect *connect.Connect,
+	remoteFile storage.RemoteFile,
 	storage domainConfigStorage.Storage,
 	dumpName string,
 	fileSize int64,
@@ -73,7 +72,7 @@ func NewClient(
 ) *Client {
 	return &Client{
 		ctx:      ctx,
-		Connect:  connect,
+		Connect:  remoteFile,
 		Storage:  storage,
 		DumpName: dumpName,
 		FileSize: fileSize,
@@ -149,6 +148,12 @@ func (a *Client) Handler() error {
 
 	if err != nil {
 		return &storage.UploadError{Backend: a.Backend, Err: err}
+	}
+	if err := closeSSH(); err != nil {
+		return &storage.UploadError{
+			Backend: a.Backend,
+			Err:     fmt.Errorf("failed to read remote dump: %w", err),
+		}
 	}
 
 	console.SafePrintln("[%s] Upload complete: %s", providerName, targetPath)

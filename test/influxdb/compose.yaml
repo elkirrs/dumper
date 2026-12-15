@@ -1,0 +1,23 @@
+name: dumper-test-influxdb
+services:
+  influxdb:
+    image: influxdb:2.7
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: "${DB_USER}"
+      DOCKER_INFLUXDB_INIT_PASSWORD: "${DB_PASS}"
+      DOCKER_INFLUXDB_INIT_ORG: "${DB_ORG}"
+      DOCKER_INFLUXDB_INIT_BUCKET: "${DB_BUCKET}"
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: "${DB_TOKEN}"
+    ports:
+      - "127.0.0.1:${DB_DOCKER_PORT}:8086"
+    volumes:
+      - influxdata:/var/lib/influxdb2
+      - influxconfig:/etc/influxdb2
+    healthcheck:
+      test: ["CMD", "influx", "ping", "--host", "http://127.0.0.1:8086"]
+      interval: 5s
+      retries: 60
+volumes:
+  influxdata:
+  influxconfig:

@@ -1,0 +1,7 @@
+name: dumper-test-sqlite
+services:
+  sqlite:
+    build: .
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    volumes:
+      - /tmp/dumper-test/sqlite:/data

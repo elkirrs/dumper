@@ -1,0 +1,26 @@
+databases:
+  db-elastic-native:
+    title: "Elasticsearch [native]"
+    name: "elastic_native"
+    driver: "elastic"
+    server: "srv"
+    port: 9200
+    format: "tar"
+    options:
+      host: "http://127.0.0.1"
+      snap_path: "/tmp/dumper-elastic-native"
+      indices:
+        - "filler_data_*"
+
+  db-elastic-container:
+    title: "Elasticsearch [container]"
+    name: "elastic_container"
+    driver: "elastic"
+    server: "srv"
+    port: 9201
+    format: "tar"
+    options:
+      host: "http://127.0.0.1"
+      snap_path: "/tmp/dumper-elastic-container"
+      indices:
+        - "filler_data_*"

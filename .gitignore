@@ -6,3 +6,7 @@ dumper
 dumper.log
 .DS_Store
 .vscode
+test-configs
+test-dumps
+.env
+test/conf.yml

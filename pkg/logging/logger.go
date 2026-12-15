@@ -5,6 +5,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"path/filepath"
 )
 
 type LoggerOptions struct {
@@ -49,6 +50,9 @@ func NewLogger(opts ...LoggerOption) *Logs {
 
 	// Если указан файл
 	if config.File != "" {
+		if err := os.MkdirAll(filepath.Dir(config.File), 0o755); err != nil {
+			panic("cannot create log directory: " + err.Error())
+		}
 		f, err := os.OpenFile(config.File, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
 		if err != nil {
 			panic("cannot open log file: " + err.Error())
