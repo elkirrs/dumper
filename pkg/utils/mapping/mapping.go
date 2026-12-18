@@ -84,6 +84,11 @@ var dbDrivers = map[string]DriverInfo{
 		DefaultPort:    "9200",
 		Formats:        map[string]struct{}{"tar": {}},
 	},
+	"cockroachdb": {
+		DefaultCommand: "cockroach",
+		DefaultPort:    "26257",
+		Formats:        map[string]struct{}{"tar": {}},
+	},
 }
 
 func IsValidFormatDump(driverName, format string) bool {

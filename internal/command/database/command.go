@@ -2,7 +2,10 @@ package database
 
 import (
 	"context"
+	"fmt"
+
 	"dumper/internal/command/database/cassandra"
+	"dumper/internal/command/database/cockroachdb"
 	"dumper/internal/command/database/db2"
 	"dumper/internal/command/database/dynamodb"
 	"dumper/internal/command/database/elasticsearch"
@@ -20,7 +23,6 @@ import (
 	"dumper/internal/docker"
 	commandDomain "dumper/internal/domain/command"
 	commandConfig "dumper/internal/domain/command-config"
-	"fmt"
 )
 
 type Settings struct {
@@ -43,25 +45,25 @@ type Generator interface {
 }
 
 var dataBaseGeneratorList = map[string]Generator{
-	"psql":       &postgres.Generator{},
-	"mysql":      &mysql.Generator{},
-	"mongo":      &mongodb.Generator{},
-	"sqlite":     &sqlite.Generator{},
-	"mariadb":    &mariadb.Generator{},
-	"redis":      &redis.Generator{},
-	"mssql":      &mssql.Generator{},
-	"neo4j":      &neo4j.Generator{},
-	"dynamodb":   &dynamodb.Generator{},
-	"influxdb":   &influxdb.Generator{},
-	"db2":        &db2.Generator{},
-	"firebird":   &firebird.Generator{},
-	"cassandra":  &cassandra.Generator{},
-	"opensearch": &opensearch.Generator{},
-	"elastic":    &elasticsearch.Generator{},
+	"psql":        &postgres.Generator{},
+	"mysql":       &mysql.Generator{},
+	"mongo":       &mongodb.Generator{},
+	"sqlite":      &sqlite.Generator{},
+	"mariadb":     &mariadb.Generator{},
+	"redis":       &redis.Generator{},
+	"mssql":       &mssql.Generator{},
+	"neo4j":       &neo4j.Generator{},
+	"dynamodb":    &dynamodb.Generator{},
+	"influxdb":    &influxdb.Generator{},
+	"db2":         &db2.Generator{},
+	"firebird":    &firebird.Generator{},
+	"cassandra":   &cassandra.Generator{},
+	"opensearch":  &opensearch.Generator{},
+	"elastic":     &elasticsearch.Generator{},
+	"cockroachdb": &cockroachdb.Generator{},
 }
 
 func (s *Settings) GetCommand() (*commandDomain.DBCommand, error) {
-
 	generator, ok := dataBaseGeneratorList[s.Config.Database.Driver]
 
 	if !ok {
@@ -69,7 +71,6 @@ func (s *Settings) GetCommand() (*commandDomain.DBCommand, error) {
 	}
 
 	cmdData, err := generator.Generate(s.Config)
-
 	if err != nil {
 		return nil, err
 	}

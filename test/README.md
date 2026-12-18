@@ -148,6 +148,8 @@ restore or full data-integrity test.
 - **MongoDB:** users are created in the `admin` authentication database;
   configured dump entries need the appropriate `auth_source`. The fixture
   does not configure TLS.
+- **CockroachDB:** see [CockroachDB setup](./cockroachdb/README.md). The
+  fixture is preparatory: its dumper integration requires a future driver.
 - **DynamoDB:** seeding deletes and recreates only `filler_data_1` through
   `filler_data_5`, losing their previous data, indexes and settings.
 - **Cassandra:** see [Cassandra setup](./cassandra/README.md) for Docker-based

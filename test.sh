@@ -69,7 +69,7 @@ DUMP_DIR=${DUMP_DIR:-"./dumps/test"}
 if [[ -n $selected_db ]]; then
 	DBS=("$selected_db")
 else
-	read -r -a DBS <<< "${DBS:-psql mysql mongo redis cassandra dynamodb elastic firebird influxdb neo4j opensearch sqlite}"
+	read -r -a DBS <<< "${DBS:-psql mysql mongo redis cassandra dynamodb elastic firebird influxdb neo4j opensearch sqlite cockroachdb}"
 fi
 
 STEP_INDEX=0

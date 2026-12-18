@@ -1,0 +1,24 @@
+name: dumper-test-cockroachdb
+services:
+  cockroachdb:
+    image: cockroachdb/cockroach:v25.4.23
+    user: "${COCKROACH_UID:-65534}:${COCKROACH_GID:-65534}"
+    entrypoint: ["/cockroach/cockroach"]
+    command:
+      - start-single-node
+      - --insecure
+      - --listen-addr=0.0.0.0:26257
+      - --http-addr=0.0.0.0:8080
+      - --store=/cockroach/cockroach-data
+      - --external-io-dir=/cockroach/extern
+    ports:
+      - "127.0.0.1:${DB_DOCKER_PORT}:26257"
+      - "127.0.0.1:${HTTP_DOCKER_PORT}:8080"
+    volumes:
+      - /var/lib/dumper-test-cockroachdb/docker-data:/cockroach/cockroach-data
+      - /var/lib/dumper-test-cockroachdb/docker-extern:/cockroach/extern
+    healthcheck:
+      test: ["CMD", "/cockroach/cockroach", "sql", "--insecure", "--host=localhost:26257", "--execute=SELECT 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 60

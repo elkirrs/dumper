@@ -1,0 +1,80 @@
+databases:
+  db-cockroachdb-native:
+    title: "CockroachDB (native)"
+    name: "cockroachdb_test"
+    # user: "root"
+    port: 26257
+    driver: "cockroachdb"
+    server: "srv"
+    format: "tar"
+    remove_dump: true
+    storages:
+      - local
+    options:
+      source: "/opt/dumper-test-cockroachdb-v25.4.23/cockroach"
+      data_dir: "/var/lib/dumper-test-cockroachdb/native-extern" #require
+      insecure: true
+    dir_remote: "./"
+
+  db-cockroachdb-native-crypt:
+    title: "CockroachDB [tar](native crypt)"
+    name: "cockroachdb_test"
+    # user: "root"
+    port: 26257
+    driver: "cockroachdb"
+    server: "srv"
+    format: "tar"
+    remove_dump: true
+    storages:
+      - local
+    encrypt:
+      enable: true
+      type: "aes"
+      password: "123456a"
+    options:
+      source: "/opt/dumper-test-cockroachdb-v25.4.23/cockroach"
+      data_dir: "/var/lib/dumper-test-cockroachdb/native-extern" #require
+      insecure: true
+    dir_remote: "./"
+
+  db-cockroachdb-docker:
+    title: "CockroachDB (Docker)"
+    name: "cockroachdb_test"
+    # user: "root"
+    port: 26258
+    driver: "cockroachdb"
+    server: "srv"
+    format: "tar"
+    remove_dump: true
+    storages:
+      - local
+    docker:
+      enabled: true
+      command: "sudo docker compose --file /tmp/dumper-test/cockroachdb/compose.yaml exec -T cockroachdb"
+    options:
+      data_dir: "/var/lib/dumper-test-cockroachdb/docker-extern" #require
+      insecure: true
+    dir_remote: "./"
+
+  db-cockroachdb-docker-crypt:
+    title: "CockroachDB (Docker crypt)"
+    name: "cockroachdb_test"
+    # user: "root"
+    port: 26258
+    driver: "cockroachdb"
+    server: "srv"
+    format: "tar"
+    remove_dump: true
+    storages:
+      - local
+    encrypt:
+      enable: true
+      type: "aes"
+      password: "123456a"
+    docker:
+      enabled: true
+      command: "sudo docker compose --file /tmp/dumper-test/cockroachdb/compose.yaml exec -T cockroachdb"
+    options:
+      data_dir: "/var/lib/dumper-test-cockroachdb/docker-extern" #require
+      insecure: true
+    dir_remote: "./"
