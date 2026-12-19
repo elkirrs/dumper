@@ -16,17 +16,22 @@ func newConfig() *cmdCfg.Config {
 			Name: "app",
 			Port: "26257",
 			Options: option.Options{
-				Source:     "cockroach",
-				DataDir:    "/var/lib/cockroach/extern",
-				Host:       "127.0.0.1",
-				Insecure:   true,
-				Shard:      "1",
-				SystemTime: "10s",
+				Source:            "cockroach",
+				DataDir:           "/var/lib/cockroach/extern",
+				Host:              "127.0.0.1",
+				Insecure:          boolPtr(true),
+				BackupFullCluster: boolPtr(false),
+				Shard:             "1",
+				SystemTime:        "10s",
 			},
 		},
 		DumpName:         "/tmp/dumps/server_app_2026.12.18",
 		DumpNameTemplate: "server_app_2026.12.18",
 	}
+}
+
+func boolPtr(value bool) *bool {
+	return &value
 }
 
 func TestGenerateDatabaseBackup(t *testing.T) {
@@ -39,6 +44,7 @@ func TestGenerateDatabaseBackup(t *testing.T) {
 	require.Contains(t, result.Command,
 		`BACKUP DATABASE "app" INTO 'nodelocal://1/server_app_2026.12.18' AS OF SYSTEM TIME '-10s'`)
 	require.Contains(t, result.Command, `--port="26257"`)
+	require.Contains(t, result.Command, " --insecure")
 	require.Contains(t, result.Command, `tar -czf /tmp/dumps/server_app_2026.12.18.tar.gz`)
 }
 
@@ -56,14 +62,24 @@ func TestGenerateTableBackup(t *testing.T) {
 }
 
 func TestGenerateFullClusterBackup(t *testing.T) {
-	cfg := newConfig()
-	cfg.Database.Options.BackupFullCluster = true
+	for _, tt := range []struct {
+		name        string
+		fullCluster *bool
+	}{
+		{name: "explicit", fullCluster: boolPtr(true)},
+		{name: "default", fullCluster: nil},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := newConfig()
+			cfg.Database.Options.BackupFullCluster = tt.fullCluster
 
-	result, err := (&Generator{}).Generate(cfg)
+			result, err := (&Generator{}).Generate(cfg)
 
-	require.NoError(t, err)
-	require.Contains(t, result.Command, `BACKUP INTO 'nodelocal://1/server_app_2026.12.18'`)
-	require.NotContains(t, result.Command, `DATABASE "app"`)
+			require.NoError(t, err)
+			require.Contains(t, result.Command, `BACKUP INTO 'nodelocal://1/server_app_2026.12.18'`)
+			require.NotContains(t, result.Command, `DATABASE "app"`)
+		})
+	}
 }
 
 func TestGenerateUsesDefaultSystemTime(t *testing.T) {
@@ -90,7 +106,7 @@ func TestGenerateIgnoresEmptyTables(t *testing.T) {
 func TestGenerateConnectionOptions(t *testing.T) {
 	cfg := newConfig()
 	cfg.Database.User = "backup"
-	cfg.Database.Options.Insecure = false
+	cfg.Database.Options.Insecure = boolPtr(false)
 	cfg.Database.Options.CertsDir = "/etc/cockroach/certs"
 	cfg.Database.Options.CertPrincipalMap = "node.example:backup"
 	cfg.Database.Options.OauthIssuer = "https://issuer.example"

@@ -8,13 +8,14 @@ import (
 	"dumper/internal/command/database"
 	commandDomain "dumper/internal/domain/command"
 	cmdCfg "dumper/internal/domain/command-config"
+	dbdriver "dumper/internal/domain/config/database"
 	"dumper/internal/domain/config/option"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-func buildConfig(driver string, format ...string) *cmdCfg.Config {
+func buildConfig(driver dbdriver.DriverName, format ...string) *cmdCfg.Config {
 	ssl := false
 	dbFormat := "default"
 	if len(format) > 0 {
@@ -47,7 +48,7 @@ func buildConfig(driver string, format ...string) *cmdCfg.Config {
 func TestSettings_GetCommand_AllDrivers(t *testing.T) {
 	tests := []struct {
 		name      string
-		driver    string
+		driver    dbdriver.DriverName
 		expectErr bool
 		format    string
 	}{
