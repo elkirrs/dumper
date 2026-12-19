@@ -41,7 +41,10 @@ func (g *Generator) Generate(data *cmdCfg.Config) (*commandDomain.DBCommand, err
 func generateBackupSql(data *cmdCfg.Config) string {
 	sql := "BACKUP"
 
-	if !data.Database.Options.BackupFullCluster {
+	fullCluster := data.Database.Options.BackupFullCluster == nil ||
+		*data.Database.Options.BackupFullCluster
+
+	if !fullCluster {
 		if len(data.Database.Options.IncTables) == 0 {
 			sql += " DATABASE " + quoteIdentifier(data.Database.Name)
 		} else {
@@ -89,7 +92,7 @@ func quoteIdentifier(value string) string {
 
 func generateOptions(data *cmdCfg.Config) string {
 	options := data.Database.Options
-	args := make([]string, 0, 10)
+	args := make([]string, 0, 20)
 	addOption := func(name, value string) {
 		if value != "" {
 			args = append(args, name+`="`+value+`"`)
@@ -98,7 +101,7 @@ func generateOptions(data *cmdCfg.Config) string {
 
 	addOption("--url", options.Url)
 	addOption("--user", data.Database.User)
-	if options.Insecure {
+	if *options.Insecure {
 		args = append(args, "--insecure")
 	}
 	if options.Url == "" {

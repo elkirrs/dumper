@@ -23,6 +23,7 @@ import (
 	"dumper/internal/docker"
 	commandDomain "dumper/internal/domain/command"
 	commandConfig "dumper/internal/domain/command-config"
+	dbdriver "dumper/internal/domain/config/database"
 )
 
 type Settings struct {
@@ -44,23 +45,23 @@ type Generator interface {
 	Generate(*commandConfig.Config) (*commandDomain.DBCommand, error)
 }
 
-var dataBaseGeneratorList = map[string]Generator{
-	"psql":        &postgres.Generator{},
-	"mysql":       &mysql.Generator{},
-	"mongo":       &mongodb.Generator{},
-	"sqlite":      &sqlite.Generator{},
-	"mariadb":     &mariadb.Generator{},
-	"redis":       &redis.Generator{},
-	"mssql":       &mssql.Generator{},
-	"neo4j":       &neo4j.Generator{},
-	"dynamodb":    &dynamodb.Generator{},
-	"influxdb":    &influxdb.Generator{},
-	"db2":         &db2.Generator{},
-	"firebird":    &firebird.Generator{},
-	"cassandra":   &cassandra.Generator{},
-	"opensearch":  &opensearch.Generator{},
-	"elastic":     &elasticsearch.Generator{},
-	"cockroachdb": &cockroachdb.Generator{},
+var dataBaseGeneratorList = map[dbdriver.DriverName]Generator{
+	dbdriver.DriverPSQL:        &postgres.Generator{},
+	dbdriver.DriverMySQL:       &mysql.Generator{},
+	dbdriver.DriverMongo:       &mongodb.Generator{},
+	dbdriver.DriverSQLite:      &sqlite.Generator{},
+	dbdriver.DriverMariaDB:     &mariadb.Generator{},
+	dbdriver.DriverRedis:       &redis.Generator{},
+	dbdriver.DriverMSSQL:       &mssql.Generator{},
+	dbdriver.DriverNeo4j:       &neo4j.Generator{},
+	dbdriver.DriverDynamoDB:    &dynamodb.Generator{},
+	dbdriver.DriverInfluxDB:    &influxdb.Generator{},
+	dbdriver.DriverDB2:         &db2.Generator{},
+	dbdriver.DriverFirebird:    &firebird.Generator{},
+	dbdriver.DriverCassandra:   &cassandra.Generator{},
+	dbdriver.DriverOpenSearch:  &opensearch.Generator{},
+	dbdriver.DriverElastic:     &elasticsearch.Generator{},
+	dbdriver.DriverCockroachDB: &cockroachdb.Generator{},
 }
 
 func (s *Settings) GetCommand() (*commandDomain.DBCommand, error) {

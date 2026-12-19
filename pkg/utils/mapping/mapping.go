@@ -1,5 +1,7 @@
 package mapping
 
+import "dumper/internal/domain/config/database"
+
 type DriverInfo struct {
 	DefaultCommand string
 	DefaultPort    string
@@ -7,91 +9,91 @@ type DriverInfo struct {
 	Overrides      map[string]string
 }
 
-var dbDrivers = map[string]DriverInfo{
-	"mariadb": {
+var dbDrivers = map[database.DriverName]DriverInfo{
+	database.DriverMariaDB: {
 		DefaultCommand: "mariadb-dump",
 		DefaultPort:    "3306",
 		Formats:        map[string]struct{}{"sql": {}},
 	},
-	"mongo": {
+	database.DriverMongo: {
 		DefaultCommand: "mongodump",
 		DefaultPort:    "27015",
 		Formats:        map[string]struct{}{"bson": {}, "archive": {}},
 	},
-	"mssql": {
+	database.DriverMSSQL: {
 		DefaultCommand: "sqlcmd",
 		DefaultPort:    "27015",
 		Formats:        map[string]struct{}{"bac": {}, "bacpac": {}},
 		Overrides:      map[string]string{"bacpac": "sqlpackage"},
 	},
-	"mysql": {
+	database.DriverMySQL: {
 		DefaultCommand: "mysqldump",
 		DefaultPort:    "3306",
 		Formats:        map[string]struct{}{"sql": {}},
 	},
-	"psql": {
+	database.DriverPSQL: {
 		DefaultCommand: "pg_dump",
 		DefaultPort:    "5432",
 		Formats:        map[string]struct{}{"plain": {}, "dump": {}, "tar": {}},
 	},
-	"redis": {
+	database.DriverRedis: {
 		DefaultCommand: "redis-cli",
 		DefaultPort:    "6379",
 		Formats:        map[string]struct{}{"rdb": {}},
 	},
-	"sqlite": {
+	database.DriverSQLite: {
 		DefaultCommand: "sqlite3",
 		DefaultPort:    "",
 		Formats:        map[string]struct{}{"sql": {}},
 	},
-	"neo4j": {
+	database.DriverNeo4j: {
 		DefaultCommand: "neo4j-admin",
 		DefaultPort:    "",
 		Formats:        map[string]struct{}{"dump": {}},
 	},
-	"dynamodb": {
+	database.DriverDynamoDB: {
 		DefaultCommand: "aws",
 		DefaultPort:    "",
 		Formats:        map[string]struct{}{"json": {}},
 	},
-	"influxdb": {
+	database.DriverInfluxDB: {
 		DefaultCommand: "influx",
 		DefaultPort:    "8086",
 		Formats:        map[string]struct{}{"tar": {}},
 	},
-	"db2": {
+	database.DriverDB2: {
 		DefaultCommand: "db2",
 		DefaultPort:    "50000",
 		Formats:        map[string]struct{}{"0.db2": {}},
 	},
-	"firebird": {
+	database.DriverFirebird: {
 		DefaultCommand: "gbak",
 		DefaultPort:    "3050",
 		Formats:        map[string]struct{}{"fbk": {}},
 	},
-	"cassandra": {
+	database.DriverCassandra: {
 		DefaultCommand: "nodetool",
 		DefaultPort:    "9042",
 		Formats:        map[string]struct{}{"tar": {}},
 	},
-	"opensearch": {
+	database.DriverOpenSearch: {
 		DefaultCommand: "curl",
 		DefaultPort:    "9200",
 		Formats:        map[string]struct{}{"tar": {}},
 	},
-	"elastic": {
+	database.DriverElastic: {
 		DefaultCommand: "curl",
 		DefaultPort:    "9200",
 		Formats:        map[string]struct{}{"tar": {}},
 	},
-	"cockroachdb": {
+	database.DriverCockroachDB: {
 		DefaultCommand: "cockroach",
 		DefaultPort:    "26257",
 		Formats:        map[string]struct{}{"tar": {}},
 	},
 }
 
-func IsValidFormatDump(driverName, format string) bool {
+func IsValidFormatDump(driverName database.DriverName, format string) bool {
 	if driver, ok := dbDrivers[driverName]; ok {
 		_, exists := driver.Formats[format]
 		return exists
@@ -99,7 +101,7 @@ func IsValidFormatDump(driverName, format string) bool {
 	return false
 }
 
-func GetDBSource(driverName, format string) string {
+func GetDBSource(driverName database.DriverName, format string) string {
 	driver, ok := dbDrivers[driverName]
 	if !ok {
 		return ""
@@ -114,7 +116,7 @@ func GetDBSource(driverName, format string) string {
 	return driver.DefaultCommand
 }
 
-func GetDefaultDBPort(driverName string) string {
+func GetDefaultDBPort(driverName database.DriverName) string {
 	driver, ok := dbDrivers[driverName]
 	if !ok {
 		return ""

@@ -48,13 +48,13 @@ type Options struct {
 
 	// Cockroach
 	Url               string `yaml:"url"`
-	Insecure          bool   `yaml:"insecure" default:"false"`
+	Insecure          *bool  `yaml:"insecure" default:"false"`
 	CertPrincipalMap  string `yaml:"cert_principal_map"`
 	CertsDir          string `yaml:"certs_dir"`
 	OauthIssuer       string `yaml:"oauth_issuer"`
 	OauthClientId     string `yaml:"oauth_client_id"`
 	OauthScope        string `yaml:"oauth_scope"`
-	BackupFullCluster bool   `yaml:"backup_full_cluster" default:"true"`
+	BackupFullCluster *bool  `yaml:"backup_full_cluster" default:"true"`
 	SystemTime        string `yaml:"system_time" default:"10s"`
 	Shard             string `yaml:"shard" default:"1"`
 }
