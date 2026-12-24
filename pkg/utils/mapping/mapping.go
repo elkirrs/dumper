@@ -91,6 +91,11 @@ var dbDrivers = map[database.DriverName]DriverInfo{
 		DefaultPort:    "26257",
 		Formats:        map[string]struct{}{"tar": {}},
 	},
+	database.DriverScyllaDB: {
+		DefaultCommand: "nodetool",
+		DefaultPort:    "9042",
+		Formats:        map[string]struct{}{"tar": {}},
+	},
 }
 
 func IsValidFormatDump(driverName database.DriverName, format string) bool {

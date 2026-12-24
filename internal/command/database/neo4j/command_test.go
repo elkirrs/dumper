@@ -55,9 +55,9 @@ func TestNeo4jGenerator_Generate_AllScenarios(t *testing.T) {
 				"neo4j-admin database dump testdb",
 				"--to-path=/var/lib/neo4j/dumps",
 				"gzip -c",
-				"archive1.dump.gz",
+				"archive1.dump.tar.gz",
 			},
-			expectedExt: "dump.gz",
+			expectedExt: "dump.tar.gz",
 		},
 		{
 			name: "Neo4j dump to server, no archive",
@@ -94,9 +94,9 @@ func TestNeo4jGenerator_Generate_AllScenarios(t *testing.T) {
 				"neo4j-admin database dump graphdb",
 				"--to-path=/var/lib/neo4j/dumps",
 				"gzip -c",
-				"serverArchive.dump.gz",
+				"serverArchive.dump.tar.gz",
 			},
-			expectedExt: "dump.gz",
+			expectedExt: "dump.tar.gz",
 		},
 	}
 

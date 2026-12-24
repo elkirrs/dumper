@@ -1,15 +1,18 @@
 package mssql
 
 import (
+	"fmt"
+
+	"dumper/internal/docker"
 	commandDomain "dumper/internal/domain/command"
 	cmdCfg "dumper/internal/domain/command-config"
 	"dumper/internal/domain/config/option"
-	"fmt"
 )
 
 type Generator struct{}
 
 func (g *Generator) Generate(data *cmdCfg.Config) (*commandDomain.DBCommand, error) {
+	wrapDocker := docker.NewApp(data)
 
 	var baseCmd *commandDomain.DBCommand
 
@@ -29,6 +32,8 @@ func (g *Generator) Generate(data *cmdCfg.Config) (*commandDomain.DBCommand, err
 		)
 		baseCmd.DumpPath += ".gz"
 	}
+
+	baseCmd.Command = wrapDocker.Wrapper(baseCmd.Command)
 
 	if data.DumpLocation == "server" {
 		return baseCmd, nil

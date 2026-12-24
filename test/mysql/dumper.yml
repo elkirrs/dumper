@@ -10,6 +10,20 @@ databases:
     format: "sql"
     archive: false
 
+  db-mysql-sql-docker:
+    title: "Mysql [sql](docker)"
+    name: "mydb"
+    user: "myuser"
+    password: "mypassword"
+    port: 3306
+    driver: "mysql"
+    server: "srv"
+    format: "sql"
+    archive: false
+    docker:
+      enabled: true
+      command: "sudo docker compose --file /tmp/dumper-test/mysql/compose.yaml exec -T mysql"
+
   db-mysql-sql-archive:
     title: "Mysql [sql](archive)"
     name: "mydb"

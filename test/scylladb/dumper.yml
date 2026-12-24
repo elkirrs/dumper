@@ -1,0 +1,73 @@
+databases:
+  db-scylladb-native:
+    title: "ScyllaDB (native)"
+    name: "scylladb_test"
+    user: "cassandra"
+    password: "cassandra"
+    port: 9043
+    driver: "scylladb"
+    server: "srv"
+    format: "tar"
+    remove_dump: true
+    storages:
+      - local
+    options:
+      data_dir: "/var/lib/scylla/data" #required
+    dir_remote: "./"
+
+  db-scylladb-native-tables:
+    title: "ScyllaDB (native tables)"
+    name: "scylladb_test"
+    user: "cassandra"
+    password: "cassandra"
+    port: 9043
+    driver: "scylladb"
+    server: "srv"
+    format: "tar"
+    remove_dump: true
+    storages:
+      - local
+    options:
+      data_dir: "/var/lib/scylla/data" #required
+      inc_tables:
+        - filler_data_1
+        - filler_data_2
+    dir_remote: "./"
+
+  db-scylladb-native-crypt:
+    title: "ScyllaDB (native)"
+    name: "scylladb_test"
+    user: "cassandra"
+    password: "cassandra"
+    port: 9043
+    driver: "scylladb"
+    server: "srv"
+    format: "tar"
+    remove_dump: true
+    storages:
+      - local
+    options:
+      data_dir: "/var/lib/scylla/data" #required
+    dir_remote: "./"
+    encrypt:
+      enabled: true
+      type: "aes"
+      password: "my-encryption-key"
+
+  db-scylladb-docker:
+    title: "ScyllaDB (docker)"
+    name: "scylladb_test"
+    port: 9042
+    driver: "scylladb"
+    server: "srv"
+    format: "tar"
+    remove_dump: true
+    storages:
+      - local
+    options:
+      data_dir: "/tmp/scylla-data" #required
+      host: "$(hostname -i)"
+    dir_remote: "./"
+    docker:
+      enabled: true
+      command: "sudo docker compose --file /tmp/dumper-test/scylladb/compose.yaml exec -T scylladb"

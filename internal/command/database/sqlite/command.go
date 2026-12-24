@@ -1,40 +1,48 @@
 package sqlite
 
 import (
+	"fmt"
+
+	"dumper/internal/docker"
 	commandDomain "dumper/internal/domain/command"
 	cmdCfg "dumper/internal/domain/command-config"
-	"fmt"
 )
 
 type Generator struct{}
 
+// sqlite3 /tmp/dumper-test/sqlite/native.db .dump > /tmp/dumps/dev_sqlite_native.sql
 func (g *Generator) Generate(data *cmdCfg.Config) (*commandDomain.DBCommand, error) {
+	wrapDocker := docker.NewApp(data)
+
 	ext := "sql"
 
 	fileName := fmt.Sprintf("%s.%s", data.DumpName, ext)
 	remotePath := fmt.Sprintf("%s", fileName)
 
-	baseCmd := fmt.Sprintf("%s %s .dump",
+	command := fmt.Sprintf(
+		"%s %s .dump",
 		data.Database.Options.Source,
 		data.Database.Options.Path,
 	)
 
+	command = wrapDocker.Wrapper(command)
+
 	if data.Archive {
 		remotePath += ".gz"
-		baseCmd = fmt.Sprintf("%s | gzip > %s", baseCmd, remotePath)
+		command += fmt.Sprintf(" | gzip > %s", remotePath)
 	} else {
-		baseCmd = fmt.Sprintf("%s > %s", baseCmd, remotePath)
+		command += fmt.Sprintf(" > %s", remotePath)
 	}
 
 	if data.DumpLocation == "server" {
 		return &commandDomain.DBCommand{
-			Command:  baseCmd,
+			Command:  command,
 			DumpPath: remotePath,
 		}, nil
 	}
 
 	return &commandDomain.DBCommand{
-		Command:  baseCmd,
+		Command:  command,
 		DumpPath: remotePath,
 	}, nil
 }

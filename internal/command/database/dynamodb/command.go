@@ -1,14 +1,20 @@
 package dynamodb
 
 import (
+	"fmt"
+	"strings"
+
+	"dumper/internal/docker"
 	commandDomain "dumper/internal/domain/command"
 	cmdCfg "dumper/internal/domain/command-config"
-	"fmt"
 )
 
 type Generator struct{}
 
+// env AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local AWS_EC2_METADATA_DISABLED=true AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null aws dynamodb scan --table-name filler_data_1 --region us-east-1 --endpoint-url http://127.0.0.1:8000 > /tmp/dumps/dev_filler_data_1_2026.12.20_22-11-34.json
 func (g *Generator) Generate(data *cmdCfg.Config) (*commandDomain.DBCommand, error) {
+	wrapDocker := docker.NewApp(data)
+
 	ext := "json"
 
 	fileName := fmt.Sprintf("%s.%s", data.DumpName, ext)
@@ -16,43 +22,45 @@ func (g *Generator) Generate(data *cmdCfg.Config) (*commandDomain.DBCommand, err
 
 	// DynamoDB backup using AWS CLI
 	// We'll use scan to export data to JSON format
-	baseCmd := fmt.Sprintf(
-		"%s dynamodb scan --table-name %s",
+	command := fmt.Sprintf(
+		"%s dynamodb scan",
 		data.Database.Options.Source,
-		data.Database.Name,
 	)
 
+	options := make([]string, 0, 10)
+	addOption := func(option, value string) {
+		if value != "" {
+			options = append(options, fmt.Sprintf("%s %s", option, value))
+		}
+	}
+
+	addOption("--table-name", data.Database.Name)
 	// Add region if specified
-	if data.Database.Options.Region != "" {
-		baseCmd = fmt.Sprintf("%s --region %s", baseCmd, data.Database.Options.Region)
-	}
-
+	addOption("--region", data.Database.Options.Region)
 	// Add AWS profile if specified
-	if data.Database.Options.Profile != "" {
-		baseCmd = fmt.Sprintf("%s --profile %s", baseCmd, data.Database.Options.Profile)
-	}
-
+	addOption("--profile", data.Database.Options.Profile)
 	// Add endpoint URL if specified (for local DynamoDB)
-	if data.Database.Options.Endpoint != "" {
-		baseCmd = fmt.Sprintf("%s --endpoint-url %s", baseCmd, data.Database.Options.Endpoint)
-	}
+	addOption("--endpoint-url", data.Database.Options.Endpoint)
+
+	command = fmt.Sprintf("%s %s", command, strings.Join(options, " "))
+	command = wrapDocker.Wrapper(command)
 
 	if data.Archive {
 		remotePath += ".gz"
-		baseCmd = fmt.Sprintf("%s | gzip > %s", baseCmd, remotePath)
+		command += fmt.Sprintf(" | gzip > %s", remotePath)
 	} else {
-		baseCmd = fmt.Sprintf("%s > %s", baseCmd, remotePath)
+		command += fmt.Sprintf(" > %s", remotePath)
 	}
 
 	if data.DumpLocation == "server" {
 		return &commandDomain.DBCommand{
-			Command:  baseCmd,
+			Command:  command,
 			DumpPath: remotePath,
 		}, nil
 	}
 
 	return &commandDomain.DBCommand{
-		Command:  baseCmd,
+		Command:  command,
 		DumpPath: remotePath,
 	}, nil
 }

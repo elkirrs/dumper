@@ -17,5 +17,10 @@ log "PostgreSQL $(runuser -u postgres -- psql -tAc 'SHOW server_version') is rea
 
 bash "$SCRIPT_DIR/docker.sh"
 log 'starting PostgreSQL container'
-docker compose --env-file "$SCRIPT_DIR/.env" -f "$SCRIPT_DIR/compose.yaml" up -d --wait
+if ! docker compose --env-file "$SCRIPT_DIR/.env" -f "$SCRIPT_DIR/compose.yaml" up -d --wait; then
+	if ! docker compose --env-file "$SCRIPT_DIR/.env" -f "$SCRIPT_DIR/compose.yaml" logs --no-color --tail 100 postgres >&2; then
+		echo 'Failed to read PostgreSQL container logs' >&2
+	fi
+	exit 1
+fi
 log 'PostgreSQL container is ready'

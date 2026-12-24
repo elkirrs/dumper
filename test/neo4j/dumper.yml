@@ -19,4 +19,4 @@ databases:
     archive: false
     dir_remote: "/tmp/dumper-neo4j/container"
     options:
-      source: "sudo -A docker run --rm -v dumper-test-neo4jdata:/data -v /tmp/dumper-neo4j/container:/tmp/dumper-neo4j/container neo4j:5.26 neo4j-admin"
+      source: "sudo -A docker run --rm -v dumper-test-neo4jdata-v2:/data -v /tmp/dumper-neo4j/container:/tmp/dumper-neo4j/container neo4j:5.26 neo4j-admin"

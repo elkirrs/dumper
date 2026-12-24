@@ -1,6 +1,7 @@
 package db2
 
 import (
+	"dumper/internal/docker"
 	commandDomain "dumper/internal/domain/command"
 	commandConfig "dumper/internal/domain/command-config"
 	"fmt"
@@ -9,6 +10,7 @@ import (
 type Generator struct{}
 
 func (g *Generator) Generate(data *commandConfig.Config) (*commandDomain.DBCommand, error) {
+	wrapDocker := docker.NewApp(data)
 
 	backupPath := fmt.Sprintf("%s", data.DumpName)
 	dirToCreateDump := data.DumpName
@@ -40,6 +42,8 @@ func (g *Generator) Generate(data *commandConfig.Config) (*commandDomain.DBComma
 	if data.RemoveBackup {
 		baseCmd = fmt.Sprintf("%s && rm -rf %s", baseCmd, backupPath)
 	}
+
+	baseCmd = wrapDocker.Wrapper(baseCmd)
 
 	if data.DumpLocation == "server" {
 		return &commandDomain.DBCommand{

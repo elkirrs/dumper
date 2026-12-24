@@ -11,14 +11,33 @@ databases:
       snap_path: "/tmp/dumper-opensearch-native"
       indices: ["filler_data_*"]
 
-  db-opensearch-container:
-    title: "OpenSearch [container]"
-    name: "opensearch_container"
+  db-opensearch-native-crypt:
+    title: "OpenSearch [native crypt]"
+    name: "opensearch_native"
     driver: "opensearch"
     server: "srv"
-    port: 9203
+    port: 9202
+    format: "tar"
+    options:
+      host: "http://127.0.0.1"
+      snap_path: "/tmp/dumper-opensearch-native"
+      indices: ["filler_data_*"]
+    crypt:
+      enabled: true
+      password: "your-encryption-key"
+      type: "aes"
+
+  db-opensearch-doker:
+    title: "OpenSearch [docker]"
+    name: "opensearch_docker"
+    driver: "opensearch"
+    server: "srv"
+    port: 9200
     format: "tar"
     options:
       host: "http://127.0.0.1"
       snap_path: "/tmp/dumper-opensearch-container"
       indices: ["filler_data_*"]
+    docker:
+      enabled: true
+      command: "sudo docker compose --file /tmp/dumper-test/opensearch/compose.yaml exec -T opensearch"

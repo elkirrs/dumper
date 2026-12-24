@@ -14,10 +14,26 @@ services:
     volumes:
       - influxdata:/var/lib/influxdb2
       - influxconfig:/etc/influxdb2
+      - /tmp/dumps/:/tmp/dumps/
     healthcheck:
       test: ["CMD", "influx", "ping", "--host", "http://127.0.0.1:8086"]
       interval: 5s
       retries: 60
+  influxdb3:
+    image: influxdb:3.11.11-core
+    command:
+      - influxdb3
+      - serve
+      - --node-id=dumper-test
+      - --object-store=file
+      - --data-dir=/var/lib/influxdb3/data
+      - --disable-authz=health,ping
+    ports:
+      - "127.0.0.1:${DB3_DOCKER_PORT:-8182}:8181"
+    volumes:
+      - influx3data:/var/lib/influxdb3
+      - /tmp/dumps/:/tmp/dumps/
 volumes:
   influxdata:
   influxconfig:
+  influx3data:

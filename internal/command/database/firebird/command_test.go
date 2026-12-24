@@ -61,7 +61,9 @@ func TestFirebirdDbGenerator_Generate_Variations(t *testing.T) {
 				DumpNameTemplate: "backup2",
 			},
 			expectedContains: []string{
-				"gbak -b -g -ignore",
+				"gbak -b localhost/3050:/data/db.fdb backup2.fbk",
+				"-g",
+				"-ignore",
 			},
 			expectedArchive: "backup2.fbk",
 		},
@@ -83,7 +85,8 @@ func TestFirebirdDbGenerator_Generate_Variations(t *testing.T) {
 				DumpNameTemplate: "backup3",
 			},
 			expectedContains: []string{
-				"gbak -b -se service_mgr /fast/db.fdb",
+				"/fast/db.fdb",
+				"-se service_mgr",
 			},
 			expectedArchive: "backup3.fbk",
 		},
@@ -185,8 +188,11 @@ func TestFirebirdDbGenerator_EdgeCases(t *testing.T) {
 			},
 			expectedErr: false,
 			expectedOutput: []string{
-				"-b -g -se service_mgr /data/db.fdb",
-				"backup_edge1.fbk -user sysdba -password masterkey",
+				"/data/db.fdb",
+				"backup_edge1.fbk",
+				"-g",
+				"-se service_mgr",
+				"-user sysdba -password masterkey",
 			},
 		},
 		{

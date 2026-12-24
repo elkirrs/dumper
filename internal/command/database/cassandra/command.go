@@ -1,6 +1,7 @@
 package cassandra
 
 import (
+	"dumper/internal/docker"
 	commandDomain "dumper/internal/domain/command"
 	cmdCfg "dumper/internal/domain/command-config"
 	"fmt"
@@ -9,7 +10,10 @@ import (
 
 type Generator struct{}
 
+
 func (g *Generator) Generate(data *cmdCfg.Config) (*commandDomain.DBCommand, error) {
+	wrapDocker := docker.NewApp(data)
+	
 	ext := ".tar.gz"
 
 	baseCmd := fmt.Sprintf("%s snapshot -t %s",
@@ -39,6 +43,8 @@ func (g *Generator) Generate(data *cmdCfg.Config) (*commandDomain.DBCommand, err
 		)
 		baseCmd = fmt.Sprintf("%s && %s", baseCmd, removeSnapshot)
 	}
+
+	baseCmd = wrapDocker.Wrapper(baseCmd)
 
 	return &commandDomain.DBCommand{
 		Command:  baseCmd,

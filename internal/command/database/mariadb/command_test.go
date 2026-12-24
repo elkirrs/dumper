@@ -114,7 +114,7 @@ func TestMariaDbGenerator_Generate(t *testing.T) {
 					Name:     "testdb",
 					Options: option.Options{
 						Source:    source,
-						IncTables: []string{"users", "roles"},
+						IncTables: []string{" users ", "", "  ", "roles\t"},
 					},
 				},
 				DumpName:     "server_dump",
@@ -139,7 +139,7 @@ func TestMariaDbGenerator_Generate(t *testing.T) {
 					Name:     "testdb",
 					Options: option.Options{
 						Source:    source,
-						ExcTables: []string{"users", "roles"},
+						ExcTables: []string{" users ", "", "  ", "roles\t"},
 					},
 				},
 				DumpName:     "server_dump",

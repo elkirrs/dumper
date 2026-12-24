@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"dumper/internal/docker"
 	commandDomain "dumper/internal/domain/command"
 	cmdCfg "dumper/internal/domain/command-config"
 	"dumper/pkg/utils/template"
@@ -11,29 +12,37 @@ import (
 
 type Generator struct{}
 
+// cockroach sql --execute="BACKUP INTO 'nodelocal://1/cockroachdb_test' AS OF SYSTEM TIME '-10s'" --insecure >/dev/null && tar -czf cockroachdb_test.tar.gz -C /var/lib/dumper-test-cockroachdb/native-extern cockroachdb_test && rm -rf /var/lib/dumper-test-cockroachdb/native-extern/cockroachdb_test
 func (g *Generator) Generate(data *cmdCfg.Config) (*commandDomain.DBCommand, error) {
+	wrapDocker := docker.NewApp(data)
+
 	backupPath := fmt.Sprintf("%s.tar.gz", data.DumpName)
 
-	baseCmd := fmt.Sprintf(
-		"%s sql --execute=\"%s\" %s >/dev/null && tar -czf %s -C %s %s",
+	command := fmt.Sprintf(
+		"%s sql --execute=\"%s\" %s >/dev/null",
 		data.Database.Options.Source,
 		generateBackupSql(data),
 		generateOptions(data),
+	)
+
+	command = wrapDocker.Wrapper(command)
+
+	command += fmt.Sprintf(
+		" && tar -czf %s -C %s %s",
 		backupPath,
 		data.Database.Options.DataDir,
 		data.DumpNameTemplate,
 	)
 
 	if data.RemoveBackup {
-		baseCmd = fmt.Sprintf(
-			"%s && rm -rf %s",
-			baseCmd,
+		command += fmt.Sprintf(
+			" && rm -rf %s",
 			template.GetFullPath(data.Database.Options.DataDir, data.DumpNameTemplate),
 		)
 	}
 
 	return &commandDomain.DBCommand{
-		Command:  baseCmd,
+		Command:  command,
 		DumpPath: backupPath,
 	}, nil
 }

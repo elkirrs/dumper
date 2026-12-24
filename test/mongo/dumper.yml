@@ -13,6 +13,24 @@ databases:
       auth_source: "admin"
       ssl: false
 
+  db-mongo-docker-default:
+    title: "MongoDB [docker](default)"
+    name: "mydb"
+    user: "myuser"
+    password: "change_me"
+    port: 27017
+    driver: "mongo"
+    server: "srv"
+    format: "bson"
+    archive: true
+    options:
+      data_dir: "/tmp/dumps"
+      auth_source: "admin"
+      ssl: false
+    docker:
+      enabled: true
+      command: "sudo docker compose --file=/tmp/dumper-test/mongo/compose.yaml exec -T mongo"
+
   db-mongo-bson-default:
     title: "MongoDB [bson](default)"
     name: "mydb"

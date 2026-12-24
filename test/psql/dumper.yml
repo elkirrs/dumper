@@ -4,21 +4,27 @@ databases:
     name: "mydb"
     user: "myuser"
     password: "mypassword"
-    port: 5433
+    port: 5432
     driver: "psql"
     server: "srv"
     format: "plain"
+    docker:
+      enabled: true
+      command: "sudo docker compose --file /tmp/dumper-test/psql/compose.yaml exec -T postgres"
 
   db-psql-plain-docker-archive:
-    title: "PostgreSQL [plain](docker + archive)"
+    title: "PostgreSQL [plain](docker)"
     name: "mydb"
     user: "myuser"
     password: "mypassword"
-    port: 5433
+    port: 5432
     driver: "psql"
     server: "srv"
     format: "plain"
     archive: true
+    docker:
+      enabled: true
+      command: "sudo docker compose --file /tmp/dumper-test/psql/compose.yaml exec -T postgres"
 
   db-psql-plain-archive:
     title: "PostgreSQL [plain](archive)"

@@ -31,6 +31,9 @@ databases:
     server: "srv"
     format: "sql"
     archive: false
+    docker:
+      enabled: true
+      command: "sudo docker compose --file=/tmp/dumper-test/mariadb/compose.yaml exec -T mariadb"
 
   db-mariadb-sql-docker-archive:
     title: "MariaDB [sql](docker + archive)"

@@ -642,8 +642,19 @@ databases:
       org: 'dumper'
       bucket: 'dumper'
 
+  db-influx-tar-core-v3:
+    title: 'InfluxDB Core [tar](v3.x)'
+    name: 'influx'
+    driver: 'influxdb'
+    server: 'srv-influx'
+    format: 'tar'
+    options:
+      version: "v3.x.core"
+      data_dir: "/var/lib/influxdb3/data"
+      node_id: "node0"
+
   db-influx-tar-default-v3:
-    title: 'InfluxDB [tar](default v3.x)'
+    title: 'InfluxDB Enterprise [tar](v3.x Parquet)'
     name: 'influx'
     driver: 'influxdb'
     server: 'srv-influx'
@@ -651,7 +662,9 @@ databases:
     options: 
       version: "3.x"
       data_dir: "/var/lib/influxdb/data"
-      node_id: "node0"
+      cluster_id: "cluster0"
+      compactor_node: "node0"
+      data_nodes: ["node1", "node2"]
   
 
   db-db2-0.db2-default:

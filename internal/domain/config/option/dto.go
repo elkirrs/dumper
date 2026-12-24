@@ -17,16 +17,19 @@ type Options struct {
 	Endpoint string `yaml:"endpoint"` // Custom endpoint (for local DynamoDB)
 
 	// InfluxDB
-	Bucket         string `yaml:"bucket,omitempty"`
-	BucketId       string `yaml:"bucket_id,omitempty"`
-	Organization   string `yaml:"org,omitempty"`
-	OrganizationId string `yaml:"org_id,omitempty"`
-	Start          string `yaml:"start"`
-	End            string `yaml:"end"`
-	Filter         string `yaml:"filter"`
-	SkipVerify     *bool  `yaml:"skip_verify" default:"false"`
-	NodeId         string `yaml:"node_id"`
-	DataDir        string `yaml:"data_dir"`
+	Bucket         string   `yaml:"bucket,omitempty"`
+	BucketId       string   `yaml:"bucket_id,omitempty"`
+	Organization   string   `yaml:"org,omitempty"`
+	OrganizationId string   `yaml:"org_id,omitempty"`
+	Start          string   `yaml:"start"`
+	End            string   `yaml:"end"`
+	Filter         string   `yaml:"filter"`
+	SkipVerify     *bool    `yaml:"skip_verify" default:"false"`
+	NodeId         string   `yaml:"node_id"`
+	ClusterId      string   `yaml:"cluster_id"`
+	CompactorNode  string   `yaml:"compactor_node"`
+	DataNodes      []string `yaml:"data_nodes"`
+	DataDir        string   `yaml:"data_dir" default:"./"`
 
 	Version    string `yaml:"version"`
 	BackupMode string `yaml:"backup_mode"`

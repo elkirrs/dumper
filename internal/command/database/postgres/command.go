@@ -1,15 +1,20 @@
 package postgres
 
 import (
+	"fmt"
+
+	"dumper/internal/docker"
 	commandDomain "dumper/internal/domain/command"
 	commandConfig "dumper/internal/domain/command-config"
 	"dumper/internal/domain/config/option"
-	"fmt"
 )
 
 type Generator struct{}
 
+// pg_dump --dbname=postgresql://myuser:mypassword@127.0.0.1:5432/mydb --clean --if-exists --no-owner -Fp | gzip > /tmp/dumps/dev_mydb_2026.12.20_17-10-07.sql.gz /tmp/dumps/dev_mydb_2026.12.20_17-10-07.sql.gz
 func (g *Generator) Generate(data *commandConfig.Config) (*commandDomain.DBCommand, error) {
+	wrapDocker := docker.NewApp(data)
+
 	formatFlag := "-Fp" // plain SQL
 	ext := "sql"
 
@@ -24,7 +29,7 @@ func (g *Generator) Generate(data *commandConfig.Config) (*commandDomain.DBComma
 
 	tables := prepareTables(&data.Database.Options)
 
-	baseCmd := fmt.Sprintf(
+	command := fmt.Sprintf(
 		"%s --dbname=postgresql://%s:%s@127.0.0.1:%s/%s %s --clean --if-exists --no-owner %s",
 		data.Database.Options.Source,
 		data.Database.User,
@@ -36,24 +41,21 @@ func (g *Generator) Generate(data *commandConfig.Config) (*commandDomain.DBComma
 	)
 
 	if data.Archive && formatFlag == "-Fp" { // gzip only for plain
-		baseCmd += " | gzip"
+		command += " | gzip"
 		ext += ".gz"
 	}
 
 	fileName := fmt.Sprintf("%s.%s", data.DumpName, ext)
 	remotePath := fmt.Sprintf("%s", fileName)
 
-	if data.DumpLocation == "server" {
-		return &commandDomain.DBCommand{
-			Command:  fmt.Sprintf("%s > %s", baseCmd, remotePath),
-			DumpPath: remotePath,
-		}, nil
-	}
+	command = wrapDocker.Wrapper(command)
+
+	command += fmt.Sprintf(" > %s", remotePath)
+
 	return &commandDomain.DBCommand{
-		Command:  baseCmd,
+		Command:  command,
 		DumpPath: remotePath,
 	}, nil
-
 }
 
 func prepareTables(

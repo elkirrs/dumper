@@ -26,6 +26,7 @@ const (
 	DriverOpenSearch  DriverName = "opensearch"
 	DriverElastic     DriverName = "elastic"
 	DriverCockroachDB DriverName = "cockroachdb"
+	DriverScyllaDB    DriverName = "scylladb"
 )
 
 var DriverList = map[string]DriverName{
@@ -45,6 +46,7 @@ var DriverList = map[string]DriverName{
 	"opensearch":  DriverOpenSearch,
 	"elastic":     DriverElastic,
 	"cockroachdb": DriverCockroachDB,
+	"scylladb":    DriverScyllaDB,
 }
 
 type Database struct {

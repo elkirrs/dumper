@@ -10,5 +10,6 @@ services:
       - "127.0.0.1:${DB_DOCKER_PORT}:3050"
     volumes:
       - firebirddata:/var/lib/firebird/data
+      - /tmp/dumps:/tmp/dumps
 volumes:
   firebirddata:

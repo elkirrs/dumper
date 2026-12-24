@@ -25,8 +25,9 @@ not AWS.
 - SSH access to the VM using a key, or `sshpass` for password authentication.
 - A root-level `.env` and the fixture configuration files described below.
 - Enough local and VM disk space for the data, snapshots, dumps and Docker
-  images. The default `ROWS=150000` is **per database instance**, not shared
-  between the native and container instances; payload sizes vary by fixture.
+  images. Seed scripts default to `ROWS=150000` per instance if unset; the
+  checked-in fixture examples use `ROWS=1500`. Native and container instances
+  are seeded separately, and payload sizes vary by fixture.
 
 ### Virtual machine
 
@@ -90,11 +91,14 @@ point them at valuable data.
 
 ### 3. Database fixtures
 
-Each selected `test/<database>/` directory needs a `.env`, `install.sh`,
-`seed.py`, and `dumper.yml`; most also have `compose.yaml`. The fixture
-`.env` is copied to the VM and sourced by the install and seed scripts.
-These files are ignored by Git and may need to be created locally; inspect the
-fixture's installer, seed script and Compose file for required variables.
+Each selected `test/<database>/` directory has an `.env.example`,
+`install.sh`, `seed.py`, and `dumper.yml`; most also have `compose.yaml`.
+Copy `.env.example` to `.env` locally if you want to customize its values;
+local `.env` files are ignored by Git. When copying the fixture, the runner
+uses `.env` if present; otherwise it renames `.env.example` to `.env` on the
+VM. Existing remote `.env` files are preserved when no local `.env` is copied.
+Inspect each fixture's installer, seed script and Compose file for its
+required variables.
 Common variables are:
 
 | Variable | Purpose |
@@ -111,6 +115,10 @@ Database names, credentials, ports and paths in each `dumper.yml` must match
 the fixture `.env` and the actual services. They are **not** interpolated
 from `.env` into YAML. Existing services and Docker volumes may retain old
 credentials even when `.env` changes.
+
+[ScyllaDB](./scylladb/README.md) currently provides only a standalone
+fixture. Its dumper driver and integration through `test.sh` are not yet
+available.
 
 ## Running
 
@@ -140,20 +148,33 @@ all selected runs finish successfully. Progress numbering is sequential across
 the run. Successful dump creation checks the configured commands; it is not a
 restore or full data-integrity test.
 
+For native server fixtures, the installer reuses a compatible existing
+installation, starts its service if necessary, and checks that the database
+responds before seeding. Failed starts, unavailable endpoints and incompatible
+credentials stop the run. SQLite uses files instead of a native server. Db2
+requires a preinstalled instance and database.
+
 ## Database-specific notes
 
 - **MySQL / MariaDB:** native server packages conflict; use separate VMs.
   Both normally use port 3306, and the installer checks that the actual native
   port matches `.env`.
+- **PostgreSQL:** the container uses PostgreSQL 18 and a separate retained
+  `postgresdata18` volume. The previous `postgresdata` volume remains intact;
+  its PostgreSQL 16 data is not automatically migrated into the new volume.
 - **MongoDB:** users are created in the `admin` authentication database;
   configured dump entries need the appropriate `auth_source`. The fixture
   does not configure TLS.
 - **CockroachDB:** see [CockroachDB setup](./cockroachdb/README.md). The
   fixture is preparatory: its dumper integration requires a future driver.
-- **DynamoDB:** seeding deletes and recreates only `filler_data_1` through
+- **DynamoDB:** the Docker image is built locally with AWS CLI for container
+  dumps. Seeding deletes and recreates only `filler_data_1` through
   `filler_data_5`, losing their previous data, indexes and settings.
 - **Cassandra:** see [Cassandra setup](./cassandra/README.md) for Docker-based
-  `cqlsh`, sudo and data-directory ACL requirements.
+  `cqlsh`, sudo and data-directory ACL requirements. Native Cassandra and
+  ScyllaDB packages conflict over `/usr/bin/nodetool`; run their fixtures on
+  separate VMs. The default database list includes both, so use `--db` or
+  `DBS` to select the fixtures appropriate for each VM.
 - **Elasticsearch / OpenSearch:** seeding deletes and recreates the five
   test indices. See [Elasticsearch](./elastic/README.md) and
   [OpenSearch](./opensearch/README.md) for snapshot paths and permissions.
@@ -201,3 +222,4 @@ older command examples; use `--db=<name>` as shown above.
   `dumper.yml`, existing native credentials and retained Docker volume.
 - Unit tests are separate from this integration workflow: `make test` runs
   the Go test packages listed in the [Makefile](../Makefile).
+  Run `bash test/common_test.sh` for the shared installer checks.
