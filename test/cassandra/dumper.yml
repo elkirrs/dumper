@@ -14,5 +14,6 @@ databases:
     server: "srv"
     format: "tar"
     dir_remote: "/tmp/dumper-cassandra-container"
-    options:
-      source: "sudo -A docker compose --env-file /tmp/dumper-test/cassandra/.env -f /tmp/dumper-test/cassandra/compose.yaml exec -T cassandra nodetool"
+    docker:
+      enabled: true
+      command: "docker compose --env-file /tmp/dumper-test/cassandra/.env -f /tmp/dumper-test/cassandra/compose.yaml exec -T cassandra"

@@ -33,3 +33,10 @@ Configure ports in `.env` and
 Seeding truncates the five `dumper_test.filler_data_N` tables on both servers.
 `ROWS` is the total number of rows per server. Seeding is not transactional.
 Snapshot archives are written inside the respective Cassandra data directories.
+Archives include only files from the current snapshot tag. When `inc_tables`
+is configured, only the listed tables are included; older snapshots are excluded.
+The file list is NUL-separated to preserve special filenames and avoid command
+argument limits. Bash process substitution (`--files-from <(cd ... && find ...)`)
+changes directory only for discovery. Both `tar` and `find` exit statuses are
+checked before snapshot cleanup. A discovery failure can leave a partial archive;
+do not use that archive. The remote shell must support Bash process substitution.

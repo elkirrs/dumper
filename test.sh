@@ -191,7 +191,7 @@ cleanup() {
 	fi
 	exit "$status"
 }
-# trap cleanup EXIT
+trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 trap 'exit 129' HUP
@@ -347,7 +347,7 @@ for db in "${DBS[@]}"; do
 	step_install "$db"
 	step_seed "$db"
 	step_dump "$db"
-	# step_cleanup "$db"
+	step_cleanup "$db"
 done
 
 step_done
