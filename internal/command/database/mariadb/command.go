@@ -12,6 +12,7 @@ import (
 
 type Generator struct{}
 
+// mariadb-dump -umyuser -pchange_me -h127.0.0.1 -P3306 mydb > /tmp/dumps/dev_vm-1_srv_mydb.sql
 func (g *Generator) Generate(data *cmdCfg.Config) (*commandDomain.DBCommand, error) {
 	wrapDocker := docker.NewApp(data)
 

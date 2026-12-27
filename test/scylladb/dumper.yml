@@ -6,7 +6,7 @@ databases:
     password: "cassandra"
     port: 9043
     driver: "scylladb"
-    server: "srv"
+    server: "srv1"
     format: "tar"
     remove_dump: true
     storages:
@@ -22,7 +22,7 @@ databases:
     password: "cassandra"
     port: 9043
     driver: "scylladb"
-    server: "srv"
+    server: "srv1"
     format: "tar"
     remove_dump: true
     storages:
@@ -41,7 +41,7 @@ databases:
     password: "cassandra"
     port: 9043
     driver: "scylladb"
-    server: "srv"
+    server: "srv1"
     format: "tar"
     remove_dump: true
     storages:
@@ -59,7 +59,7 @@ databases:
     name: "scylladb_test"
     port: 9042
     driver: "scylladb"
-    server: "srv"
+    server: "srv1"
     format: "tar"
     remove_dump: true
     storages:
