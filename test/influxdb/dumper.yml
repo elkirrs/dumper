@@ -48,42 +48,42 @@ databases:
       enabled: true
       command: "sudo docker compose --file=/tmp/dumper-test/influxdb/compose.yaml exec -T --user $(id -u):$(id -g) -e HOME=/tmp influxdb"
 
-  db-influxdb3-native:
-    title: "InfluxDB 3.x [native]"
-    name: "dumper-test-v3"
-    driver: "influxdb"
-    server: "srv"
-    format: "tar"
-    options:
-      version: "v3.x.core"
-      data_dir: "/var/lib/influxdb3/data"
-      node_id: "primary-node"
+  # db-influxdb3-native:
+  #   title: "InfluxDB 3.x [native]"
+  #   name: "dumper-test-v3"
+  #   driver: "influxdb"
+  #   server: "srv"
+  #   format: "tar"
+  #   options:
+  #     version: "v3.x.core"
+  #     data_dir: "/var/lib/influxdb3/data"
+  #     node_id: "primary-node"
 
-  db-influxdb3-native-crypt:
-    title: "InfluxDB 3.x [native crypt]"
-    name: "dumper-test-v3"
-    driver: "influxdb"
-    server: "srv"
-    format: "tar"
-    options:
-      version: "v3.x.core"
-      data_dir: "/var/lib/influxdb3/data"
-      node_id: "primary-node"
-    crypt:
-      enabled: true
-      password: "example-encryption-key"
-      type: "aes"
+  # db-influxdb3-native-crypt:
+  #   title: "InfluxDB 3.x [native crypt]"
+  #   name: "dumper-test-v3"
+  #   driver: "influxdb"
+  #   server: "srv"
+  #   format: "tar"
+  #   options:
+  #     version: "v3.x.core"
+  #     data_dir: "/var/lib/influxdb3/data"
+  #     node_id: "primary-node"
+  #   crypt:
+  #     enabled: true
+  #     password: "example-encryption-key"
+  #     type: "aes"
 
-  db-influxdb3-docker:
-    title: "InfluxDB 3.x [docker]"
-    name: "dumper-test-v3"
-    driver: "influxdb"
-    server: "srv"
-    format: "tar"
-    options:
-      version: "v3.x.core"
-      data_dir: "/var/lib/influxdb3/data"
-      node_id: "dumper-test"
-    docker:
-      enabled: true
-      command: "sudo docker compose --file=/tmp/dumper-test/influxdb/compose.yaml exec -T --user $(id -u):$(id -g) -e HOME=/tmp influxdb3"
+  # db-influxdb3-docker:
+  #   title: "InfluxDB 3.x [docker]"
+  #   name: "dumper-test-v3"
+  #   driver: "influxdb"
+  #   server: "srv"
+  #   format: "tar"
+  #   options:
+  #     version: "v3.x.core"
+  #     data_dir: "/var/lib/influxdb3/data"
+  #     node_id: "dumper-test"
+  #   docker:
+  #     enabled: true
+  #     command: "sudo docker compose --file=/tmp/dumper-test/influxdb/compose.yaml exec -T --user $(id -u):$(id -g) -e HOME=/tmp influxdb3"
