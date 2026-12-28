@@ -1,12 +1,14 @@
 package mssql_test
 
 import (
+	"strings"
+	"testing"
+
 	"dumper/internal/command/database/mssql"
 	commandDomain "dumper/internal/domain/command"
 	cmdCfg "dumper/internal/domain/command-config"
 	"dumper/internal/domain/config/option"
 	"dumper/pkg/utils/mapping"
-	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -107,10 +109,10 @@ func TestMSQLGenerator_Generate_AllScenarios(t *testing.T) {
 			},
 			expectedContains: []string{
 				"tar -czf",
-				"backup2.bak.gz",
+				"backup2.bak.tar.gz",
 				"backup2.bak",
 			},
-			expectedExt: ".bak.gz",
+			expectedExt: ".bak.tar.gz",
 		},
 		{
 			name: "Generate .bacpac and compress archive",
@@ -129,10 +131,10 @@ func TestMSQLGenerator_Generate_AllScenarios(t *testing.T) {
 			},
 			expectedContains: []string{
 				"tar -czf",
-				"export2.bacpac.gz",
+				"export2.bacpac.tar.gz",
 				"export2.bacpac",
 			},
-			expectedExt: ".bacpac.gz",
+			expectedExt: ".bacpac.tar.gz",
 		},
 		{
 			name: "Server dump (no compression)",
@@ -226,7 +228,55 @@ func TestMSQLGenerator_Generate_AllScenarios(t *testing.T) {
 				assert.Contains(t, cmd.Command, expect, "Expected command to contain: %s", expect)
 			}
 
-			assert.Contains(t, cmd.DumpPath, tt.expectedExt, "DumpPath should end with expected extension")
+			assert.Equal(t, tt.config.DumpName+tt.expectedExt, cmd.DumpPath)
+		})
+	}
+}
+
+func TestMSQLGenerator_IncludeTables(t *testing.T) {
+	tests := []struct {
+		name   string
+		tables []string
+		want   []string
+	}{
+		{
+			name:   "skip empty names",
+			tables: []string{"", "Users", ""},
+			want:   []string{`/p:TableData="dbo.Users"`},
+		},
+		{
+			name:   "only empty names omit table filter",
+			tables: []string{"", ""},
+		},
+		{
+			name:   "explicit schema is currently prefixed with dbo",
+			tables: []string{"sales.Orders"},
+			want:   []string{`/p:TableData="dbo.sales.Orders"`},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ssl := false
+			cfg := &cmdCfg.Config{
+				Database: cmdCfg.Database{
+					Format: "bacpac",
+					Options: option.Options{
+						SSL:       &ssl,
+						Source:    "sqlpackage",
+						IncTables: tt.tables,
+					},
+				},
+				DumpName: "backup",
+			}
+
+			cmd, err := (&mssql.Generator{}).Generate(cfg)
+			require.NoError(t, err)
+			require.NotNil(t, cmd)
+			assert.Equal(t, len(tt.want), strings.Count(cmd.Command, "/p:TableData="))
+			for _, table := range tt.want {
+				assert.Contains(t, cmd.Command, table)
+			}
 		})
 	}
 }

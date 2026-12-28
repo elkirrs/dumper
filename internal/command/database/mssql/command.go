@@ -2,6 +2,7 @@ package mssql
 
 import (
 	"fmt"
+	"strings"
 
 	"dumper/internal/docker"
 	commandDomain "dumper/internal/domain/command"
@@ -27,17 +28,13 @@ func (g *Generator) Generate(data *cmdCfg.Config) (*commandDomain.DBCommand, err
 
 	if data.Archive {
 		baseCmd.Command = fmt.Sprintf(
-			"%s && tar -czf %s.gz %s",
+			"%s && tar -czf %s.tar.gz %s",
 			baseCmd.Command, baseCmd.DumpPath, baseCmd.DumpPath,
 		)
-		baseCmd.DumpPath += ".gz"
+		baseCmd.DumpPath += ".tar.gz"
 	}
 
 	baseCmd.Command = wrapDocker.Wrapper(baseCmd.Command)
-
-	if data.DumpLocation == "server" {
-		return baseCmd, nil
-	}
 
 	return baseCmd, nil
 }
@@ -49,7 +46,7 @@ func genFormatBak(
 	fileName := fmt.Sprintf("%s.%s", data.DumpName, ext)
 	remotePath := fmt.Sprintf("%s", fileName)
 
-	baseCmd := fmt.Sprintf(
+	command := fmt.Sprintf(
 		"%s -S %s -C -b -U %s -P %s -Q \"BACKUP DATABASE [%s] TO DISK=\\\"%s\\\" WITH FORMAT, INIT\"",
 		data.Database.Options.Source,
 		serverAddress(data.Database.Port),
@@ -60,7 +57,7 @@ func genFormatBak(
 	)
 
 	return &commandDomain.DBCommand{
-		Command:  baseCmd,
+		Command:  command,
 		DumpPath: remotePath,
 	}
 }
@@ -72,7 +69,7 @@ func genFormatBacpac(
 	fileName := fmt.Sprintf("%s.%s", data.DumpName, ext)
 	remotePath := fmt.Sprintf("%s", fileName)
 
-	baseCmd := fmt.Sprintf(
+	command := fmt.Sprintf(
 		"%s /Action:Export /SourceServerName:%s /SourceDatabaseName:%s /SourceUser:%s /SourcePassword:%s /TargetFile:%s",
 		data.Database.Options.Source,
 		serverAddress(data.Database.Port),
@@ -85,15 +82,15 @@ func genFormatBacpac(
 	tables := prepareTables(&data.Database.Options)
 
 	if tables != "" {
-		baseCmd = fmt.Sprintf("%s %s", baseCmd, tables)
+		command = fmt.Sprintf("%s %s", command, tables)
 	}
 
 	if !*data.Database.Options.SSL {
-		baseCmd += " /SourceTrustServerCertificate:True"
+		command += " /SourceTrustServerCertificate:True"
 	}
 
 	return &commandDomain.DBCommand{
-		Command:  baseCmd,
+		Command:  command,
 		DumpPath: remotePath,
 	}
 }
@@ -108,13 +105,16 @@ func serverAddress(port string) string {
 func prepareTables(
 	options *option.Options,
 ) string {
-	out := ""
+	out := make([]string, 0)
 
 	if options.IncTables != nil {
 		for _, table := range options.IncTables {
-			out += fmt.Sprintf(" /p:TableData=\"dbo.%s\"", table)
+			if table == "" {
+				continue
+			}
+			out = append(out, fmt.Sprintf(" /p:TableData=\"dbo.%s\"", table))
 		}
 	}
 
-	return out
+	return strings.Join(out, "")
 }
