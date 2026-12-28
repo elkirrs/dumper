@@ -12,6 +12,9 @@ that instance and Docker. Create `/tmp/dumper-db2-native` and
 corresponding native or container Db2 instance user. The container backup path
 is mounted at the same path inside the container.
 
-Run `sh test.sh db=db2`. Seeding replaces the rows in five `FILLER_DATA_N`
+The installer checks the instance with `db2gcf`, starts it if stopped, and
+verifies a connection to `DB_NAME` before starting the container.
+
+Run `sh test.sh --db=db2`. Seeding replaces the rows in five `FILLER_DATA_N`
 tables in both databases. `ROWS` is the total per database. Db2 offline backup
 requires all other connections to be closed. The Docker volume is retained.

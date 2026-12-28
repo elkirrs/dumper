@@ -30,23 +30,13 @@ databases:
     name: "firebird_container"
     user: "SYSDBA"
     password: "change_me"
-    port: 3051
+    port: 3050
     driver: "firebird"
     server: "srv"
     format: "fbk"
     archive: false
     options:
       path: "/var/lib/firebird/data/dumper.fdb"
-
-  db-firebird-container-archive:
-    title: "Firebird [fbk](container + archive)"
-    name: "firebird_container"
-    user: "SYSDBA"
-    password: "change_me"
-    port: 3051
-    driver: "firebird"
-    server: "srv"
-    format: "fbk"
-    archive: true
-    options:
-      path: "/var/lib/firebird/data/dumper.fdb"
+    docker:
+      enabled: true
+      command: "sudo docker compose --file=/tmp/dumper-test/firebird/compose.yaml exec -T firebird"

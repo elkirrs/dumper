@@ -115,7 +115,7 @@ func TestMySQLGenerator_Generate_AllScenarios(t *testing.T) {
 					Name:     "testdb",
 					Options: option.Options{
 						Source:    source,
-						IncTables: []string{"t1", "t2"},
+						IncTables: []string{" t1 ", "", "  ", "t2\t"},
 					},
 				},
 				DumpName:     "testdb",
@@ -142,7 +142,7 @@ func TestMySQLGenerator_Generate_AllScenarios(t *testing.T) {
 					Name:     "testdb",
 					Options: option.Options{
 						Source:    source,
-						ExcTables: []string{"t1", "t2"},
+						ExcTables: []string{" t1 ", "", "  ", "t2\t"},
 					},
 				},
 				DumpName:     "testdb",

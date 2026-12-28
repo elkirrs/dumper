@@ -1,50 +1,64 @@
 package redis
 
 import (
+	"fmt"
+	"strings"
+
+	"dumper/internal/docker"
 	commandDomain "dumper/internal/domain/command"
 	cmdCfg "dumper/internal/domain/command-config"
-	"fmt"
 )
 
 type Generator struct{}
 
+// redis-cli -h 127.0.0.1 -p 6379 -a change_me --rdb - > /tmp/dumps/dumper_redis.rdb
 func (g *Generator) Generate(data *cmdCfg.Config) (*commandDomain.DBCommand, error) {
+	wrapDocker := docker.NewApp(data)
+
 	ext := "rdb"
 
-	fileName := fmt.Sprintf("%s.%s", data.DumpName, ext)
-	remotePath := fmt.Sprintf("%s", fileName)
+	remotePath := fmt.Sprintf("%s.%s", data.DumpName, ext)
+	options := make([]string, 0, 10)
 
-	host := "127.0.0.1"
+	addOption := func(name, val string) {
+		if val != "" {
+			options = append(options, fmt.Sprintf("%s %s", name, val))
+		}
+	}
 
-	baseCmd := fmt.Sprintf(
-		"%s -h %s -p %s -a %s --rdb",
-		data.Database.Options.Source, host, data.Database.Port, data.Database.Password,
+	host := data.Database.Options.Host
+	if host == "" || host == "http://127.0.0.1" {
+		host = "127.0.0.1"
+	}
+	addOption("-h", host)
+	addOption("-p", data.Database.Port)
+	addOption("-a", data.Database.Password)
+
+	client := fmt.Sprintf(
+		"%s %s",
+		data.Database.Options.Source,
+		strings.Join(options, " "),
 	)
 
-	if data.Database.Options.Mode == "save" {
-		saveCmd := fmt.Sprintf(
-			"%s -h %s -p %s -a %s SAVE && ",
-			data.Database.Options.Source, host, data.Database.Port, data.Database.Password,
-		)
-		baseCmd = saveCmd + baseCmd
-	}
+	command := wrapDocker.Wrapper(client + " --rdb -")
 
 	if data.Archive {
 		remotePath += ".gz"
-		baseCmd = fmt.Sprintf("%s - | gzip > %s", baseCmd, remotePath)
-	} else {
-		baseCmd = fmt.Sprintf("%s %s", baseCmd, remotePath)
+		command += " | gzip"
 	}
 
-	if data.DumpLocation == "server" {
-		return &commandDomain.DBCommand{
-			Command:  baseCmd,
-			DumpPath: remotePath,
-		}, nil
+	command += " > " + remotePath
+
+	if data.Database.Options.Mode == "save" {
+		save := fmt.Sprintf(
+			"%s SAVE ",
+			client,
+		)
+		command = wrapDocker.Wrapper(save) + " && " + command
 	}
 
 	return &commandDomain.DBCommand{
-		Command:  baseCmd,
+		Command:  command,
 		DumpPath: remotePath,
 	}, nil
 }

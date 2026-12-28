@@ -65,7 +65,7 @@ func TestMongoGenerator_Generate(t *testing.T) {
 					},
 				},
 			},
-			wantCmd:  `mongodump --uri "mongodb://root:qwerty@127.0.0.1:27018/?authSource=admin&ssl=true" --db mydb --out ./ && tar -czf dump1.tar.gz mydb`,
+			wantCmd:  `mongodump --uri "mongodb://root:qwerty@127.0.0.1:27018/?authSource=admin&ssl=true" --db mydb --out ./ && tar -czf dump1.tar.gz -C ./ mydb`,
 			wantDump: "dump1.tar.gz",
 		},
 		{
@@ -86,6 +86,7 @@ func TestMongoGenerator_Generate(t *testing.T) {
 						Source:     source,
 					},
 				},
+				RemoveBackup: true,
 			},
 			wantCmd:  `mongodump --uri "mongodb://u:p@127.0.0.1:27017/?authSource=admin&ssl=true" --db mydb --archive=ddd.archive`,
 			wantDump: "ddd.archive",
@@ -109,7 +110,7 @@ func TestMongoGenerator_Generate(t *testing.T) {
 					},
 				},
 			},
-			wantCmd:  `mongodump --uri "mongodb://u:pp@127.0.0.1:27017/?ssl=true" --db mydb --out ./ && tar -czf test2.tar.gz mydb`,
+			wantCmd:  `mongodump --uri "mongodb://u:pp@127.0.0.1:27017/?ssl=true" --db mydb --out ./ && tar -czf test2.tar.gz -C ./ mydb`,
 			wantDump: "test2.tar.gz",
 		},
 		{
@@ -131,8 +132,30 @@ func TestMongoGenerator_Generate(t *testing.T) {
 					},
 				},
 			},
-			wantCmd:  `mongodump --uri "mongodb://us+er:p%40ss@127.0.0.1:27017/?authSource=adm+in&ssl=true" --db mydb --archive=sp.archive`,
+			wantCmd:  `mongodump --uri "mongodb://us%20er:p%40ss@127.0.0.1:27017/?authSource=adm+in&ssl=true" --db mydb --archive=sp.archive`,
 			wantDump: "sp.archive",
+		},
+		{
+			name: "remove intermediate directory after tar succeeds",
+			cfg: &cmdCfg.Config{
+				DumpName:     "cleanup",
+				Archive:      false,
+				DumpLocation: "server",
+				RemoveBackup: true,
+				Database: cmdCfg.Database{
+					Name:     "mydb",
+					User:     "user",
+					Password: "pass",
+					Port:     "27017",
+					Format:   "bson",
+					Options: option.Options{
+						SSL:    &sslTrue,
+						Source: source,
+					},
+				},
+			},
+			wantCmd:  `mongodump --uri "mongodb://user:pass@127.0.0.1:27017/?ssl=true" --db mydb --out ./ && tar -czf cleanup.tar.gz -C ./ mydb && rm -rf -- 'mydb'`,
+			wantDump: "cleanup.tar.gz",
 		},
 		{
 			name: "include tables in dump",
@@ -150,11 +173,11 @@ func TestMongoGenerator_Generate(t *testing.T) {
 						AuthSource: "admin",
 						SSL:        &sslTrue,
 						Source:     source,
-						IncTables:  []string{"t1"},
+						IncTables:  []string{" t1 ", "", "  ", "t2\t"},
 					},
 				},
 			},
-			wantCmd:  `mongodump --uri "mongodb://user:pass@127.0.0.1:27017/?authSource=admin&ssl=true" --db mydb  --collection t1 --archive=sp.archive`,
+			wantCmd:  `mongodump --uri "mongodb://user:pass@127.0.0.1:27017/?authSource=admin&ssl=true" --db mydb --collection t1 --collection t2 --archive=sp.archive`,
 			wantDump: "sp.archive",
 		},
 		{
@@ -173,11 +196,11 @@ func TestMongoGenerator_Generate(t *testing.T) {
 						AuthSource: "admin",
 						SSL:        &sslTrue,
 						Source:     source,
-						ExcTables:  []string{"t1"},
+						ExcTables:  []string{" t1 ", "", "  ", "t2\t"},
 					},
 				},
 			},
-			wantCmd:  `mongodump --uri "mongodb://user:pass@127.0.0.1:27017/?authSource=admin&ssl=true" --db mydb  --excludeCollection t1 --archive=sp.archive`,
+			wantCmd:  `mongodump --uri "mongodb://user:pass@127.0.0.1:27017/?authSource=admin&ssl=true" --db mydb --excludeCollection t1 --excludeCollection t2 --archive=sp.archive`,
 			wantDump: "sp.archive",
 		},
 	}
@@ -186,6 +209,12 @@ func TestMongoGenerator_Generate(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			if tt.cfg.DumpNameTemplate == "" {
+				tt.cfg.DumpNameTemplate = tt.cfg.DumpName
+			}
+			if tt.cfg.Database.Options.DataDir == "" {
+				tt.cfg.Database.Options.DataDir = "./"
+			}
 			res, err := gen.Generate(tt.cfg)
 
 			if tt.shouldFail {

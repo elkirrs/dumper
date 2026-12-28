@@ -9,6 +9,14 @@ Existing package installations keep their configuration and password;
 configure them to match `.env` yourself. Existing non-package installations
 require manual preparation. Readiness checks execute an authenticated query
 on each instance, report progress and show the last error on timeout.
+If authentication fails, set `DB_USER` and `DB_PASS` in `test/neo4j/.env`
+to match the existing native instance and Docker volume. Both instances must
+accept the same credentials. The installer does not reset existing passwords;
+after rate limiting, wait before retrying.
+The container uses the new `dumper-test-neo4jdata-v2` volume, initialized with
+the current `.env` password on first use. The previous
+`dumper-test-neo4jdata` volume is retained and is no longer used. Changing
+`DB_PASS` later does not change the password stored in the new volume.
 The `.env` file is ignored by Git; the sample password is a placeholder.
 Native dumps run through `sudo -A -u neo4j` with `NEO4J_CONF=/etc/neo4j`,
 so the SSH user does not need direct access to the native database files.
@@ -16,7 +24,7 @@ Container dumps run through `sudo -A docker`. The SSH user needs permission
 to run these commands; the installer grants access to the dump directories
 for renaming and downloading the resulting files.
 
-Run `sh test.sh db=neo4j --verbose`. Seeding replaces nodes with labels
+Run `sh test.sh --db=neo4j --verbose`. Seeding replaces nodes with labels
 `filler_data_1` through `filler_data_5` on both servers; `ROWS` is the total
 number of nodes per server. Deletion fails if those nodes have relationships.
 After both instances are seeded, the script automatically stops the native

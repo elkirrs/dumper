@@ -17,14 +17,11 @@ type TemplateData struct {
 }
 
 func GetTemplateFileName(data TemplateData) string {
-
 	if data.Template == "" {
 		data.Template = "{%srv%}_{%db%}_{%date%}"
 	}
 
-	if data.Time.IsZero() {
-		data.Time = time.Now()
-	}
+	data.Time = time.Now()
 
 	replacements := map[string]string{
 		"{%srv%}":      data.Server,

@@ -2,7 +2,10 @@ package database
 
 import (
 	"context"
+	"fmt"
+
 	"dumper/internal/command/database/cassandra"
+	"dumper/internal/command/database/cockroachdb"
 	"dumper/internal/command/database/db2"
 	"dumper/internal/command/database/dynamodb"
 	"dumper/internal/command/database/elasticsearch"
@@ -16,11 +19,11 @@ import (
 	"dumper/internal/command/database/opensearch"
 	"dumper/internal/command/database/postgres"
 	"dumper/internal/command/database/redis"
+	"dumper/internal/command/database/scylladb"
 	"dumper/internal/command/database/sqlite"
-	"dumper/internal/docker"
 	commandDomain "dumper/internal/domain/command"
 	commandConfig "dumper/internal/domain/command-config"
-	"fmt"
+	dbdriver "dumper/internal/domain/config/database"
 )
 
 type Settings struct {
@@ -42,26 +45,27 @@ type Generator interface {
 	Generate(*commandConfig.Config) (*commandDomain.DBCommand, error)
 }
 
-var dataBaseGeneratorList = map[string]Generator{
-	"psql":       &postgres.Generator{},
-	"mysql":      &mysql.Generator{},
-	"mongo":      &mongodb.Generator{},
-	"sqlite":     &sqlite.Generator{},
-	"mariadb":    &mariadb.Generator{},
-	"redis":      &redis.Generator{},
-	"mssql":      &mssql.Generator{},
-	"neo4j":      &neo4j.Generator{},
-	"dynamodb":   &dynamodb.Generator{},
-	"influxdb":   &influxdb.Generator{},
-	"db2":        &db2.Generator{},
-	"firebird":   &firebird.Generator{},
-	"cassandra":  &cassandra.Generator{},
-	"opensearch": &opensearch.Generator{},
-	"elastic":    &elasticsearch.Generator{},
+var dataBaseGeneratorList = map[dbdriver.DriverName]Generator{
+	dbdriver.DriverPSQL:        &postgres.Generator{},
+	dbdriver.DriverMySQL:       &mysql.Generator{},
+	dbdriver.DriverMongo:       &mongodb.Generator{},
+	dbdriver.DriverSQLite:      &sqlite.Generator{},
+	dbdriver.DriverMariaDB:     &mariadb.Generator{},
+	dbdriver.DriverRedis:       &redis.Generator{},
+	dbdriver.DriverMSSQL:       &mssql.Generator{},
+	dbdriver.DriverNeo4j:       &neo4j.Generator{},
+	dbdriver.DriverDynamoDB:    &dynamodb.Generator{},
+	dbdriver.DriverInfluxDB:    &influxdb.Generator{},
+	dbdriver.DriverDB2:         &db2.Generator{},
+	dbdriver.DriverFirebird:    &firebird.Generator{},
+	dbdriver.DriverCassandra:   &cassandra.Generator{},
+	dbdriver.DriverOpenSearch:  &opensearch.Generator{},
+	dbdriver.DriverElastic:     &elasticsearch.Generator{},
+	dbdriver.DriverCockroachDB: &cockroachdb.Generator{},
+	dbdriver.DriverScyllaDB:    &scylladb.Generator{},
 }
 
 func (s *Settings) GetCommand() (*commandDomain.DBCommand, error) {
-
 	generator, ok := dataBaseGeneratorList[s.Config.Database.Driver]
 
 	if !ok {
@@ -69,15 +73,10 @@ func (s *Settings) GetCommand() (*commandDomain.DBCommand, error) {
 	}
 
 	cmdData, err := generator.Generate(s.Config)
-
 	if err != nil {
 		return nil, err
 	}
 
-	if *s.Config.Database.Docker.Enabled {
-		dockerApp := docker.NewApp(s.ctx, cmdData, s.Config)
-		dockerApp.Prepare()
-	}
-
+	// fmt.Println(cmdData)
 	return cmdData, nil
 }

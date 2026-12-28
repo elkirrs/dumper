@@ -7,6 +7,7 @@ import (
 	"dumper/internal/domain/config/option"
 	"dumper/internal/domain/config/shell"
 	"dumper/internal/domain/config/storage"
+	"dumper/internal/domain/config/database"
 )
 
 type Database struct {
@@ -15,7 +16,7 @@ type Database struct {
 	Name     string
 	Port     string
 	Format   string
-	Driver   string
+	Driver   database.DriverName
 	Options  option.Options
 	Archive  bool
 	Docker   docker.Docker

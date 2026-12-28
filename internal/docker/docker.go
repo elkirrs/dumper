@@ -1,44 +1,37 @@
 package docker
 
 import (
-	"context"
-	commandDomain "dumper/internal/domain/command"
-	commandConfig "dumper/internal/domain/command-config"
-	"dumper/pkg/logging"
 	"fmt"
 	"strings"
+
+	commandConfig "dumper/internal/domain/command-config"
 )
 
+const placeholder = "{%cmd%}"
+
 type Docker struct {
-	ctx     context.Context
-	cmdData *commandDomain.DBCommand
-	config  *commandConfig.Config
+	config *commandConfig.Config
 }
 
 func NewApp(
-	ctx context.Context,
-	cmdData *commandDomain.DBCommand,
 	config *commandConfig.Config,
 ) *Docker {
 	return &Docker{
-		ctx:     ctx,
-		cmdData: cmdData,
-		config:  config,
+		config: config,
 	}
 }
 
-func (d *Docker) Prepare() {
-	logging.L(d.ctx).Info("Prepare docker command")
+func (d *Docker) Wrapper(command string) string {
+	docker := d.config.Database.Docker
 
-	dockerCommand := d.config.Database.Docker.Command
-	placeholder := "{%cmd%}"
-	var result string
-
-	if strings.Contains(dockerCommand, placeholder) {
-		result = strings.ReplaceAll(dockerCommand, placeholder, d.cmdData.Command)
-	} else {
-		result = fmt.Sprintf("%s %s", d.config.Database.Docker.Command, d.cmdData.Command)
+	if docker.Enabled == nil || !*docker.Enabled {
+		return command
 	}
 
-	d.cmdData.Command = result
+	if strings.Contains(docker.Command, placeholder) {
+		return strings.ReplaceAll(docker.Command, placeholder, command)
+	}
+
+	escaped := strings.ReplaceAll(command, `'`, `'\''`)
+	return fmt.Sprintf("%s %s '%s'", docker.Command, docker.Execute, escaped)
 }

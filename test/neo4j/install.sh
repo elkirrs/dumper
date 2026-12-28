@@ -76,14 +76,31 @@ for target in native container; do
 	fi
 done
 wait_for_neo4j() {
-	local port=$1 attempt output
+	local port=$1 attempt response output='' status
 	log "checking Neo4j on 127.0.0.1:$port"
-	for attempt in {1..60}; do
-		if output=$(curl --noproxy '*' --connect-timeout 2 --max-time 5 -fsS \
+	for attempt in {1..10}; do
+		if response=$(curl --noproxy '*' --connect-timeout 2 --max-time 5 -sS \
+			--write-out $'\n%{http_code}' \
 			--user "$DB_USER:$DB_PASS" -H 'Content-Type: application/json' \
 			--data-binary '{"statements":[{"statement":"RETURN 1"}]}' \
-			"http://127.0.0.1:$port/db/neo4j/tx/commit" 2>&1) &&
-			jq -e '.errors == [] and (.results | type == "array" and length == 1)' <<< "$output" >/dev/null; then
+			"http://127.0.0.1:$port/db/neo4j/tx/commit" 2>&1); then
+			status=${response##*$'\n'}
+			output=${response%$'\n'*}
+		else
+			status=000
+			output=$response
+		fi
+		if [[ $status == 401 || $status == 403 ]] ||
+			{ [[ $status == 200 ]] && jq -e 'any(.errors[]?; (.code // "") | startswith("Neo.ClientError.Security."))' <<< "$output" >/dev/null 2>&1; }; then
+			printf 'Neo4j authentication or authorization failed on port %s (HTTP %s). Check DB_USER and DB_PASS in test/neo4j/.env against the existing instance; its password was not changed.\n' "$port" "$status" >&2
+			return 1
+		fi
+		if [[ $status == 429 ]]; then
+			printf 'Neo4j authentication is rate limited on port %s; wait before retrying and check the existing credentials.\n' "$port" >&2
+			return 1
+		fi
+		if [[ $status == 200 ]] &&
+			jq -e '.errors == [] and (.results | type == "array" and length == 1)' <<< "$output" >/dev/null 2>&1; then
 			return 0
 		fi
 		if (( attempt % 5 == 0 )); then

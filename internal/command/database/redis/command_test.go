@@ -1,11 +1,18 @@
 package redis_test
 
 import (
+	"compress/gzip"
 	"dumper/internal/command/database/redis"
 	commandDomain "dumper/internal/domain/command"
 	cmdCfg "dumper/internal/domain/command-config"
+	configDocker "dumper/internal/domain/config/docker"
 	"dumper/internal/domain/config/option"
 	"dumper/pkg/utils/mapping"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -156,4 +163,58 @@ func TestRedisGenerator_Generate_AllScenarios(t *testing.T) {
 			assert.Contains(t, cmd.DumpPath, tt.expectedExt, "DumpPath should contain extension %s", tt.expectedExt)
 		})
 	}
+}
+
+func TestRedisGeneratorStreamsDumpToServer(t *testing.T) {
+		dir := t.TempDir()
+		client := filepath.Join(dir, "redis-cli")
+		require.NoError(t, os.WriteFile(client, []byte(`#!/bin/sh
+	for arg do last=$arg; done
+	if [ "$last" != "-" ]; then
+		echo "missing stdout argument" >&2
+		exit 1
+	fi
+	printf 'REDIS-test'
+	`), 0755))
+
+		for _, dockerEnabled := range []bool{false, true} {
+			for _, archive := range []bool{false, true} {
+				name := fmt.Sprintf("docker=%t/archive=%t", dockerEnabled, archive)
+				t.Run(name, func(t *testing.T) {
+					dumpName := filepath.Join(dir, fmt.Sprintf("backup-%t-%t", dockerEnabled, archive))
+					config := &cmdCfg.Config{
+						Database: cmdCfg.Database{
+							Port:    "6379",
+							Options: option.Options{Source: client},
+							Docker:  configDocker.Docker{Enabled: &dockerEnabled, Command: "sh", Execute: "-c"},
+						},
+						DumpName:         dumpName,
+						DumpNameTemplate: "different-name",
+						Archive:          archive,
+					}
+					result, err := (&redis.Generator{}).Generate(config)
+					require.NoError(t, err)
+					wantPath := dumpName + ".rdb"
+					if archive {
+						wantPath += ".gz"
+					}
+					require.Equal(t, wantPath, result.DumpPath)
+					output, err := exec.Command("bash", "-o", "pipefail", "-c", result.Command).CombinedOutput()
+					require.NoError(t, err, string(output))
+					file, err := os.Open(result.DumpPath)
+					require.NoError(t, err)
+					defer file.Close()
+					var reader io.Reader = file
+					if archive {
+						gz, err := gzip.NewReader(file)
+						require.NoError(t, err)
+						defer gz.Close()
+						reader = gz
+					}
+					content, err := io.ReadAll(reader)
+					require.NoError(t, err)
+					require.Equal(t, "REDIS-test", string(content))
+				})
+			}
+		}
 }

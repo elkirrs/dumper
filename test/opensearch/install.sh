@@ -72,9 +72,9 @@ for target in native container; do
 	if [[ ! -d $dir ]]; then
 		if [[ $target == native ]]; then owner=opensearch; else owner=1000; fi
 		install -d -o "$owner" -m 770 "$dir"
-		setfacl -m "u:${SUDO_USER:-root}:rwx,m::rwx" "$dir"
-		setfacl -m "d:u:${SUDO_USER:-root}:rwx,d:m::rwx" "$dir"
 	fi
+	setfacl -m "u:${SUDO_USER:-root}:rwx,m::rwx" "$dir"
+	setfacl -m "d:u:${SUDO_USER:-root}:rwx,d:m::rwx" "$dir"
 done
 wait_for_opensearch() {
 	local port=$1 attempt output

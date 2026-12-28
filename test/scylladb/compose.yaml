@@ -1,0 +1,30 @@
+name: dumper-test-scylladb
+services:
+  scylladb:
+    image: scylladb/scylla:2026.4
+    command:
+      [
+        "--developer-mode",
+        "1",
+        "--smp",
+        "1",
+        "--memory",
+        "2G",
+        "--overprovisioned",
+        "1",
+      ]
+    ports:
+      - "${DB_DOCKER_PORT}:9042"
+    volumes:
+      - type: bind
+        source: "${SCYLLA_DOCKER_DATA_DIR:-/tmp/scylla-data}"
+        target: /var/lib/scylla
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "cqlsh -e 'SELECT release_version FROM system.local' >/dev/null 2>&1",
+        ]
+      interval: 10s
+      start_period: 60s
+      retries: 60

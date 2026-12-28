@@ -1,19 +1,31 @@
 package mysql
 
 import (
+	"fmt"
+	"strings"
+
+	"dumper/internal/docker"
 	commandDomain "dumper/internal/domain/command"
 	cmdCfg "dumper/internal/domain/command-config"
 	"dumper/internal/domain/config/option"
-	"fmt"
 )
 
 type Generator struct{}
 
+// mysqldump -h 127.0.0.1 -P 3306 -u myuser -pmypassword --databases mydb > /tmp/dumps/dev_mydb.sql
 func (g *Generator) Generate(data *cmdCfg.Config) (*commandDomain.DBCommand, error) {
+	wrapDocker := docker.NewApp(data)
+
 	ext := "sql"
 
-	baseCmd := fmt.Sprintf("%s -h 127.0.0.1 -P %s -u %s -p%s",
+	host := data.Database.Options.Host
+	if host == "" || host == "http://127.0.0.1" {
+		host = "127.0.0.1"
+	}
+	command := fmt.Sprintf(
+		"%s -h %s -P %s -u %s -p%s",
 		data.Database.Options.Source,
+		host,
 		data.Database.Port,
 		data.Database.User,
 		data.Database.Password,
@@ -24,30 +36,25 @@ func (g *Generator) Generate(data *cmdCfg.Config) (*commandDomain.DBCommand, err
 		data.Database.Name+".",
 	)
 	if tables != "" {
-		baseCmd = fmt.Sprintf("%s %s %s", baseCmd, data.Database.Name, tables)
+		command += fmt.Sprintf(" %s %s", data.Database.Name, tables)
 	} else {
-		baseCmd = fmt.Sprintf("%s --databases %s", baseCmd, data.Database.Name)
+		command += fmt.Sprintf(" --databases %s", data.Database.Name)
 	}
 
 	if data.Archive {
-		baseCmd += " | gzip"
+		command += " | gzip"
 		ext += ".gz"
 	}
 
 	fileName := fmt.Sprintf("%s.%s", data.DumpName, ext)
 	remotePath := fmt.Sprintf("%s", fileName)
 
-	baseCmd = fmt.Sprintf("%s > %s", baseCmd, remotePath)
+	command = wrapDocker.Wrapper(command)
 
-	if data.DumpLocation == "server" {
-		return &commandDomain.DBCommand{
-			Command:  baseCmd,
-			DumpPath: remotePath,
-		}, nil
-	}
+	command = fmt.Sprintf("%s > %s", command, remotePath)
 
 	return &commandDomain.DBCommand{
-		Command:  baseCmd,
+		Command:  command,
 		DumpPath: remotePath,
 	}, nil
 }
@@ -56,19 +63,31 @@ func prepareTables(
 	options *option.Options,
 	prefix string,
 ) string {
-	out := ""
+	if options == nil {
+		return ""
+	}
+
+	out := make([]string, 0, len(options.IncTables))
 
 	if options.IncTables != nil {
 		for _, table := range options.IncTables {
-			out += fmt.Sprintf(" %s", table)
+			table = strings.TrimSpace(table)
+			if table == "" {
+				continue
+			}
+			out = append(out, table)
 		}
 	}
 
 	if options.IncTables == nil && options.ExcTables != nil {
 		for _, table := range options.ExcTables {
-			out += fmt.Sprintf(" %s%s%s", "--ignore-table=", prefix, table)
+			table = strings.TrimSpace(table)
+			if table == "" {
+				continue
+			}
+			out = append(out, "--ignore-table="+prefix+table)
 		}
 	}
 
-	return out
+	return strings.Join(out, " ")
 }

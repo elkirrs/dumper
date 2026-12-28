@@ -69,7 +69,7 @@ DUMP_DIR=${DUMP_DIR:-"./dumps/test"}
 if [[ -n $selected_db ]]; then
 	DBS=("$selected_db")
 else
-	read -r -a DBS <<< "${DBS:-psql mysql mongo redis cassandra dynamodb elastic firebird influxdb neo4j opensearch sqlite}"
+	read -r -a DBS <<< "${DBS:-psql mysql mongo redis cassandra dynamodb elastic firebird influxdb neo4j opensearch sqlite cockroachdb scylladb}"
 fi
 
 STEP_INDEX=0
@@ -219,6 +219,8 @@ step_copy_files() {
 	[[ -f test/common.sh ]] || die 'Shared script not found: test/common.sh'
 	[[ -f test/docker.sh ]] || die 'Docker script not found: test/docker.sh'
 	[[ -f test/conf.yml ]] || die 'Shared configuration not found: test/conf.yml'
+	[[ -f test/$db/.env || -f test/$db/.env.example ]] ||
+		die "Environment file not found: test/$db/.env or test/$db/.env.example"
 	[[ -f test/$db/dumper.yml ]] || die "Configuration file not found: test/$db/dumper.yml"
 	TEMP_CONFIG=$(mktemp "${TMPDIR:-/tmp}/dumper-test-config.XXXXXXXX") ||
 		die 'Failed to create a temporary configuration file'
@@ -240,7 +242,11 @@ step_copy_files() {
 			mkdir "$target" || exit 1
 			printf "created\n"
 		fi
-		tar -C "$target" -xf -'); then
+		tar -C "$target" -xf - || exit 1
+		if [ -f "$target/.env.example" ] &&
+			[ ! -e "$target/.env" ] && [ ! -L "$target/.env" ]; then
+			mv -- "$target/.env.example" "$target/.env" || exit 1
+		fi'); then
 		copy_failed=true
 	fi
 	if [[ $copy_result == created ]]; then

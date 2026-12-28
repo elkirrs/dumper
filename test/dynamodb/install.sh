@@ -47,6 +47,8 @@ fi
 systemctl enable --now dumper-test-dynamodb
 
 bash "$SCRIPT_DIR/docker.sh"
+log 'building DynamoDB Local image with AWS CLI'
+docker compose --env-file "$SCRIPT_DIR/.env" -f "$SCRIPT_DIR/compose.yaml" build dynamodb
 log 'preparing the DynamoDB Local Docker volume'
 docker compose --env-file "$SCRIPT_DIR/.env" -f "$SCRIPT_DIR/compose.yaml" \
 	run --rm --no-deps --user 0:0 --entrypoint /bin/sh dynamodb -c '
@@ -66,6 +68,11 @@ if ! docker compose --env-file "$SCRIPT_DIR/.env" -f "$SCRIPT_DIR/compose.yaml" 
 	exit 1
 fi
 docker compose --env-file "$SCRIPT_DIR/.env" -f "$SCRIPT_DIR/compose.yaml" up -d --wait
+if ! docker compose --env-file "$SCRIPT_DIR/.env" -f "$SCRIPT_DIR/compose.yaml" \
+	exec -T dynamodb aws --version; then
+	echo 'AWS CLI is unavailable in the DynamoDB Local container' >&2
+	exit 1
+fi
 for port in "$DB_PORT" "$DB_DOCKER_PORT"; do
 	log "checking DynamoDB Local on 127.0.0.1:$port"
 	ready=false

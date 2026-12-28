@@ -6,7 +6,7 @@ databases:
     password: "change_me"
     port: 3306
     driver: "mariadb"
-    server: "srv"
+    server: "srv1"
     format: "sql"
     archive: false
 
@@ -17,7 +17,7 @@ databases:
     password: "change_me"
     port: 3306
     driver: "mariadb"
-    server: "srv"
+    server: "srv1"
     format: "sql"
     archive: true
 
@@ -26,20 +26,23 @@ databases:
     name: "mydb"
     user: "myuser"
     password: "change_me"
-    port: 3308
+    port: 3306
     driver: "mariadb"
-    server: "srv"
+    server: "srv1"
     format: "sql"
     archive: false
+    docker:
+      enabled: true
+      command: "sudo docker compose --file=/tmp/dumper-test/mariadb/compose.yaml exec -T mariadb"
 
   db-mariadb-sql-docker-archive:
     title: "MariaDB [sql](docker + archive)"
     name: "mydb"
     user: "myuser"
     password: "change_me"
-    port: 3308
+    port: 3306
     driver: "mariadb"
-    server: "srv"
+    server: "srv1"
     format: "sql"
     archive: true
 
@@ -50,7 +53,7 @@ databases:
     password: "change_me"
     port: 3306
     driver: "mariadb"
-    server: "srv"
+    server: "srv1"
     format: "sql"
     options:
       inc_tables:
@@ -64,7 +67,7 @@ databases:
     password: "change_me"
     port: 3306
     driver: "mariadb"
-    server: "srv"
+    server: "srv1"
     format: "sql"
     options:
       exc_tables:

@@ -10,4 +10,4 @@ services:
       - neo4jdata:/data
 volumes:
   neo4jdata:
-    name: dumper-test-neo4jdata
+    name: dumper-test-neo4jdata-v2

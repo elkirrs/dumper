@@ -7,6 +7,48 @@ import (
 	"dumper/internal/domain/config/shell"
 )
 
+type DriverName string
+
+const (
+	DriverPSQL        DriverName = "psql"
+	DriverMySQL       DriverName = "mysql"
+	DriverMongo       DriverName = "mongo"
+	DriverSQLite      DriverName = "sqlite"
+	DriverMariaDB     DriverName = "mariadb"
+	DriverRedis       DriverName = "redis"
+	DriverMSSQL       DriverName = "mssql"
+	DriverNeo4j       DriverName = "neo4j"
+	DriverDynamoDB    DriverName = "dynamodb"
+	DriverInfluxDB    DriverName = "influxdb"
+	DriverDB2         DriverName = "db2"
+	DriverFirebird    DriverName = "firebird"
+	DriverCassandra   DriverName = "cassandra"
+	DriverOpenSearch  DriverName = "opensearch"
+	DriverElastic     DriverName = "elastic"
+	DriverCockroachDB DriverName = "cockroachdb"
+	DriverScyllaDB    DriverName = "scylladb"
+)
+
+var DriverList = map[string]DriverName{
+	"psql":        DriverPSQL,
+	"mysql":       DriverMySQL,
+	"mongo":       DriverMongo,
+	"sqlite":      DriverSQLite,
+	"mariadb":     DriverMariaDB,
+	"redis":       DriverRedis,
+	"mssql":       DriverMSSQL,
+	"neo4j":       DriverNeo4j,
+	"dynamodb":    DriverDynamoDB,
+	"influxdb":    DriverInfluxDB,
+	"db2":         DriverDB2,
+	"firebird":    DriverFirebird,
+	"cassandra":   DriverCassandra,
+	"opensearch":  DriverOpenSearch,
+	"elastic":     DriverElastic,
+	"cockroachdb": DriverCockroachDB,
+	"scylladb":    DriverScyllaDB,
+}
+
 type Database struct {
 	Title      string           `yaml:"title,omitempty" json:"title,omitempty"`
 	User       string           `yaml:"user" json:"user,omitempty"`
@@ -15,7 +57,7 @@ type Database struct {
 	Server     string           `yaml:"server" validate:"required" json:"server,omitempty"`
 	Key        string           `yaml:"key" json:"key,omitempty"`
 	Port       string           `yaml:"port" json:"port,omitempty"`
-	Driver     string           `yaml:"driver" validate:"required" json:"driver,omitempty"`
+	Driver     DriverName       `yaml:"driver" validate:"required" json:"driver,omitempty"`
 	Format     string           `yaml:"format" validate:"required" json:"format,omitempty"`
 	Options    *option.Options  `yaml:"options" json:"options,omitempty"`
 	RemoveDump *bool            `yaml:"remove_dump" json:"removeDump,omitempty"`
@@ -42,11 +84,11 @@ func (d *Database) GetPort(port *string) string {
 	return *port
 }
 
-func (d *Database) GetDriver(driver *string) string {
+func (d *Database) GetDriver(driver *string) DriverName {
 	if d.Driver != "" {
 		return d.Driver
 	}
-	return *driver
+	return DriverName(*driver)
 }
 
 func (d *Database) GetRemoveDump(removeDumpGlobal *bool) bool {
@@ -64,7 +106,6 @@ func (d *Database) GetFormat(format *string) string {
 }
 
 func (d *Database) GetEncrypt(encryptGlobal *encrypt.Encrypt) encrypt.Encrypt {
-
 	if d.Encrypt == nil && encryptGlobal == nil {
 		val := false
 		return encrypt.Encrypt{

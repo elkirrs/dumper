@@ -1,44 +1,60 @@
 package firebird
 
 import (
+	"fmt"
+	"strings"
+
+	"dumper/internal/docker"
 	commandDomain "dumper/internal/domain/command"
 	cmdCfg "dumper/internal/domain/command-config"
 	"dumper/pkg/utils/template"
-	"fmt"
 )
 
 type Generator struct{}
 
+// gbak -b localhost/3050:/var/lib/firebird/data/dumper.fdb /tmp/dumps/dev_firebird_native.fbk -user SYSDBA -password change_me /tmp/dumps/dev_firebird_native.fbk
 func (g *Generator) Generate(data *cmdCfg.Config) (*commandDomain.DBCommand, error) {
+	wrapDocker := docker.NewApp(data)
+
 	ext := "fbk"
 
+	options := make([]string, 0, 20)
+	addOption := func(key, value string) {
+		if value != "" {
+			options = append(options, fmt.Sprintf("%s %s", key, value))
+		}
+	}
 	backupPath := fmt.Sprintf("%s.%s", data.DumpName, ext)
 	backupFilePath := backupPath
 
-	baseCmd := fmt.Sprintf("%s -b", data.Database.Options.Source)
+	command := fmt.Sprintf("%s -b", data.Database.Options.Source)
 
 	if data.Database.Options.SkipGarbage {
-		baseCmd += " -g"
+		options = append(options, "-g")
 	}
 
 	if data.Database.Options.SkipIssue {
-		baseCmd += " -ignore"
+		options = append(options, "-ignore")
 	}
 
 	if data.Database.Options.FastAndStable {
-		baseCmd += fmt.Sprintf(" -se service_mgr %s", data.Database.Options.Path)
+		addOption("-se service_mgr", data.Database.Options.Path)
 	} else {
 		fileSource := fmt.Sprintf("%s/%s:/%s", "localhost", data.Database.Port, data.Database.Options.Path)
 		fileSource = template.GetFullPath(fileSource)
-		baseCmd += fmt.Sprintf(" %s", fileSource)
+		command += fmt.Sprintf(" %s", fileSource)
 	}
 
-	baseCmd += fmt.Sprintf(" %s -user %s -password %s", backupFilePath, data.Database.User, data.Database.Password)
+	addOption("-user", data.Database.User)
+	addOption("-password", data.Database.Password)
+	command += fmt.Sprintf(" %s %s", backupFilePath, strings.Join(options, " "))
+
+	command = wrapDocker.Wrapper(command)
 
 	if data.Archive {
 		originFileName := fmt.Sprintf("%s.%s", data.DumpNameTemplate, ext)
 		backupFilePath = fmt.Sprintf("%s.tar.gz", data.DumpName)
-		baseCmd += fmt.Sprintf(
+		command += fmt.Sprintf(
 			" && tar -czf %s -C %s %s",
 			backupFilePath,
 			data.DumpDirRemote,
@@ -46,19 +62,12 @@ func (g *Generator) Generate(data *cmdCfg.Config) (*commandDomain.DBCommand, err
 		)
 
 		if data.RemoveBackup {
-			baseCmd += fmt.Sprintf(" && rm -rf %s", backupPath)
+			command += fmt.Sprintf(" && rm -rf %s", backupPath)
 		}
 	}
 
-	if data.DumpLocation == "server" {
-		return &commandDomain.DBCommand{
-			Command:  baseCmd,
-			DumpPath: backupFilePath,
-		}, nil
-	}
-
 	return &commandDomain.DBCommand{
-		Command:  baseCmd,
+		Command:  command,
 		DumpPath: backupFilePath,
 	}, nil
 }

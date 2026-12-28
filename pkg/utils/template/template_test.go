@@ -7,55 +7,50 @@ import (
 )
 
 func TestGetTemplateFileName(t *testing.T) {
-	fixedTime := time.Date(2025, 10, 31, 12, 34, 5, 0, time.UTC)
-
 	tests := []struct {
 		name string
 		data TemplateData
-		want string
+		want func(time.Time) string
 	}{
 		{
 			name: "default template used when empty",
 			data: TemplateData{
-				Time:     fixedTime,
 				Server:   "web",
 				Database: "site",
 			},
-			want: "web_site_2025.10.31",
+			want: func(now time.Time) string { return "web_site_" + now.Format("2006.01.02") },
 		},
 		{
 			name: "custom template with date and time",
 			data: TemplateData{
-				Time:     fixedTime,
 				Server:   "web",
 				Database: "site",
 				Template: "{%srv%}_{%db%}_{%date%}_{%time%}",
 			},
-			want: "web_site_2025.10.31_12-34-05",
+			want: func(now time.Time) string { return "web_site_" + now.Format("2006.01.02_15-04-05") },
 		},
 		{
 			name: "custom template with timestamp",
 			data: TemplateData{
-				Time:     fixedTime,
 				Server:   "web",
 				Database: "site",
 				Template: "{%srv%}_{%db%}_{%ts%}",
 			},
-			want: "web_site_1761921245",
+			want: func(now time.Time) string { return "web_site_" + strconv.FormatInt(now.Unix(), 10) },
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			before := time.Now()
 			got := GetTemplateFileName(tt.data)
-
-			if tt.name == "custom template with timestamp" {
-				tt.want = "web_site_" + strconv.FormatInt(fixedTime.Unix(), 10)
+			after := time.Now()
+			for candidate := before.Truncate(time.Second); !candidate.After(after); candidate = candidate.Add(time.Second) {
+				if got == tt.want(candidate) {
+					return
+				}
 			}
-
-			if got != tt.want {
-				t.Errorf("GetTemplateFileName() = %q; want %q", got, tt.want)
-			}
+			t.Errorf("GetTemplateFileName() = %q; expected a name generated between %s and %s", got, before, after)
 		})
 	}
 }

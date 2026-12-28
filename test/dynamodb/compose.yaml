@@ -1,7 +1,9 @@
 name: dumper-test-dynamodb
 services:
   dynamodb:
-    image: amazon/dynamodb-local:latest
+    image: dumper-test-dynamodb-local
+    build:
+      context: .
     command: "-jar DynamoDBLocal.jar -sharedDb -dbPath /home/dynamodblocal/data"
     ports:
       - "127.0.0.1:${DB_DOCKER_PORT}:8000"

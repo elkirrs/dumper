@@ -34,18 +34,24 @@ databases:
     title: "Redis [rdb](docker)"
     name: "redis"
     password: "change_me"
-    port: 6380
+    port: 6379
     driver: "redis"
     server: "srv"
     format: "rdb"
     archive: false
+    docker:
+      enabled: true
+      command: "sudo docker compose --file /tmp/dumper-test/redis/compose.yaml exec -T redis"
 
   db-redis-rdb-docker-archive:
     title: "Redis [rdb](docker + archive)"
     name: "redis"
     password: "change_me"
-    port: 6380
+    port: 6379
     driver: "redis"
     server: "srv"
     format: "rdb"
     archive: true
+    docker:
+      enabled: true
+      command: "sudo docker compose --file /tmp/dumper-test/redis/compose.yaml exec -T redis"

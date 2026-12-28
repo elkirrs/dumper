@@ -10,6 +10,7 @@ services:
       - "127.0.0.1:${DB_DOCKER_PORT}:27017"
     volumes:
       - mongodata:/data/db
+      - /tmp/dumps:/tmp/dumps
     healthcheck:
       test:
         - CMD-SHELL
