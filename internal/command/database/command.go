@@ -77,6 +77,6 @@ func (s *Settings) GetCommand() (*commandDomain.DBCommand, error) {
 		return nil, err
 	}
 
-	fmt.Println(cmdData)
+	// fmt.Println(cmdData)
 	return cmdData, nil
 }
